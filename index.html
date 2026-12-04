@@ -285,7 +285,7 @@
         </span>
         <span class="feature-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-          Optimasi PC 28 Lapis
+          Optimasi PC 29 Lapis
         </span>
         <span class="feature-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
@@ -328,8 +328,8 @@
     document.getElementById("year").textContent = new Date().getFullYear();
 
     const REPO = "gurukemarinsore/wug";
+    const RELEASE_JSON_URL = `https://raw.githubusercontent.com/${REPO}/main/release.json`;
     const RAW_PKG_URL = `https://raw.githubusercontent.com/${REPO}/main/package.json`;
-    const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
     const RELEASES_FALLBACK = `https://github.com/${REPO}/releases`;
 
     const navVersion = document.getElementById("nav-version");
@@ -358,63 +358,52 @@
     }
 
     async function loadLatestRelease() {
-      let resolvedTag = "";
+      // 1. Sumber utama: release.json (diperbarui otomatis oleh GitHub Actions, 0 panggilan api.github.com)
+      try {
+        const res = await fetch(RELEASE_JSON_URL, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.version) {
+            const tag = data.version.startsWith("v") ? data.version : `v${data.version}`;
+            navVersion.textContent = tag;
+            metaVersion.textContent = tag;
+            metaDate.textContent = data.publishedAt ? formatDate(data.publishedAt) : "-";
+            metaSize.textContent = data.size ? formatBytes(data.size) : "Portable EXE";
+            btnDownload.href =
+              data.downloadUrl ||
+              `https://github.com/${REPO}/releases/download/${tag}/WinUpdateGuard.exe`;
+            btnDownloadLabel.textContent = `Download WinUpdateGuard (${tag})`;
+            return;
+          }
+        }
+      } catch {
+        // fallback ke package.json jika release.json belum dibuat
+      }
 
-      // 1. Sumber utama: raw.githubusercontent.com (real-time, tanpa cache, bebas limit 60/jam)
+      // 2. Fallback: raw package.json (juga bebas limit 60/jam)
       try {
         const pkgRes = await fetch(RAW_PKG_URL, { cache: "no-store" });
         if (pkgRes.ok) {
           const pkg = await pkgRes.json();
           if (pkg && pkg.version) {
-            resolvedTag = pkg.version.startsWith("v") ? pkg.version : `v${pkg.version}`;
-            navVersion.textContent = resolvedTag;
-            metaVersion.textContent = resolvedTag;
-            btnDownload.href = `https://github.com/${REPO}/releases/download/${resolvedTag}/WinUpdateGuard.exe`;
-            btnDownloadLabel.textContent = `Download WinUpdateGuard (${resolvedTag})`;
+            const tag = pkg.version.startsWith("v") ? pkg.version : `v${pkg.version}`;
+            navVersion.textContent = tag;
+            metaVersion.textContent = tag;
             metaDate.textContent = "Terbaru di GitHub";
             metaSize.textContent = "Portable EXE";
+            btnDownload.href = `https://github.com/${REPO}/releases/download/${tag}/WinUpdateGuard.exe`;
+            btnDownloadLabel.textContent = `Download WinUpdateGuard (${tag})`;
+            return;
           }
         }
       } catch {
-        // lanjut ke fallback API jika perlu
+        // fallback akhir
       }
 
-      // 2. Pelengkap opsional: api.github.com untuk tanggal rilis & ukuran file (MB) jika kuota tersedia
-      try {
-        const res = await fetch(API_URL, {
-          cache: "no-store",
-          headers: { Accept: "application/vnd.github+json" },
-        });
-        if (!res.ok) throw new Error("API limit or no release");
-        const data = await res.json();
-
-        const tag = data.tag_name || resolvedTag || "v1.9.9";
-        navVersion.textContent = tag;
-        metaVersion.textContent = tag;
-        if (data.published_at) metaDate.textContent = formatDate(data.published_at);
-
-        const assets = Array.isArray(data.assets) ? data.assets : [];
-        const exeAsset =
-          assets.find((a) => a.name.toLowerCase() === "winupdateguard.exe") ||
-          assets.find((a) => a.name.toLowerCase().endsWith(".exe")) ||
-          assets[0];
-
-        if (exeAsset && exeAsset.browser_download_url) {
-          btnDownload.href = exeAsset.browser_download_url;
-          btnDownloadLabel.textContent = `Download WinUpdateGuard (${tag})`;
-          metaSize.textContent = formatBytes(exeAsset.size);
-        } else if (!resolvedTag) {
-          btnDownload.href = data.html_url || RELEASES_FALLBACK;
-          btnDownloadLabel.textContent = `Download (${tag})`;
-        }
-      } catch {
-        if (!resolvedTag) {
-          navVersion.textContent = "Tersedia";
-          metaVersion.textContent = "-";
-          btnDownload.href = RELEASES_FALLBACK;
-          btnDownloadLabel.textContent = "Download WinUpdateGuard";
-        }
-      }
+      navVersion.textContent = "Tersedia";
+      metaVersion.textContent = "-";
+      btnDownload.href = RELEASES_FALLBACK;
+      btnDownloadLabel.textContent = "Download WinUpdateGuard";
     }
 
     loadLatestRelease();
