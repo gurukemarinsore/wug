@@ -328,7 +328,8 @@
     document.getElementById("year").textContent = new Date().getFullYear();
 
     const REPO = "gurukemarinsore/wug";
-    const RELEASE_JSON_URL = `https://raw.githubusercontent.com/${REPO}/main/release.json`;
+    const LOCAL_RELEASE_JSON = "./release.json";
+    const RAW_RELEASE_JSON = `https://raw.githubusercontent.com/${REPO}/main/release.json`;
     const RAW_PKG_URL = `https://raw.githubusercontent.com/${REPO}/main/package.json`;
     const RELEASES_FALLBACK = `https://github.com/${REPO}/releases`;
 
@@ -357,32 +358,39 @@
       }
     }
 
+    function applyReleaseData(data) {
+      if (!data || !data.version) return false;
+      const tag = data.version.startsWith("v") ? data.version : `v${data.version}`;
+      navVersion.textContent = tag;
+      metaVersion.textContent = tag;
+      metaDate.textContent = data.publishedAt ? formatDate(data.publishedAt) : "-";
+      metaSize.textContent = data.size ? formatBytes(data.size) : "Portable EXE";
+      btnDownload.href =
+        data.downloadUrl ||
+        `https://github.com/${REPO}/releases/download/${tag}/WinUpdateGuard.exe`;
+      btnDownloadLabel.textContent = `Download WinUpdateGuard (${tag})`;
+      return true;
+    }
+
     async function loadLatestRelease() {
-      // 1. Sumber utama: release.json (diperbarui otomatis oleh GitHub Actions, 0 panggilan api.github.com)
-      try {
-        const res = await fetch(RELEASE_JSON_URL, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.version) {
-            const tag = data.version.startsWith("v") ? data.version : `v${data.version}`;
-            navVersion.textContent = tag;
-            metaVersion.textContent = tag;
-            metaDate.textContent = data.publishedAt ? formatDate(data.publishedAt) : "-";
-            metaSize.textContent = data.size ? formatBytes(data.size) : "Portable EXE";
-            btnDownload.href =
-              data.downloadUrl ||
-              `https://github.com/${REPO}/releases/download/${tag}/WinUpdateGuard.exe`;
-            btnDownloadLabel.textContent = `Download WinUpdateGuard (${tag})`;
-            return;
+      const bust = `?t=${Date.now()}`;
+
+      // 1. Utama (Instan): ./release.json langsung dari domain GitHub Pages (0 limit, 0 CORS, tanpa cache 5 menit raw)
+      for (const url of [`${LOCAL_RELEASE_JSON}${bust}`, `${RAW_RELEASE_JSON}${bust}`]) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (applyReleaseData(data)) return;
           }
+        } catch {
+          // lanjut ke sumber berikutnya
         }
-      } catch {
-        // fallback ke package.json jika release.json belum dibuat
       }
 
-      // 2. Fallback: raw package.json (juga bebas limit 60/jam)
+      // 2. Cadangan akhir: raw package.json (juga bebas limit 60/jam)
       try {
-        const pkgRes = await fetch(RAW_PKG_URL, { cache: "no-store" });
+        const pkgRes = await fetch(`${RAW_PKG_URL}${bust}`, { cache: "no-store" });
         if (pkgRes.ok) {
           const pkg = await pkgRes.json();
           if (pkg && pkg.version) {
