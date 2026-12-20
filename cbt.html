@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Rafanan CBT v0.1.14</title>
+  <title>Rafanan CBT v0.1.15</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -58,6 +60,8 @@
       letter-spacing: -0.02em;
     }
 
+    .katex { font-size: 1.15em; }
+    .katex .mfrac .frac-line { border-bottom-style: solid; border-bottom-color: currentColor; min-height: 1px; }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
@@ -762,7 +766,7 @@
           <span class="text-[11px] font-semibold text-blue-700/90 block">CBT Online</span>
         </div>
       </div>
-      <span class="px-2.5 py-1 rounded-full bg-white/85 border border-sky-200/80 text-[10px] sm:text-[11px] font-bold text-sky-800 tabular-nums shrink-0" data-app-version>v0.1.14</span>
+      <span class="px-2.5 py-1 rounded-full bg-white/85 border border-sky-200/80 text-[10px] sm:text-[11px] font-bold text-sky-800 tabular-nums shrink-0" data-app-version>v0.1.15</span>
     </header>
 
     <main class="landing-main relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-10 flex-1 min-h-0">
@@ -1526,7 +1530,7 @@
 
   <script>
     // ==================== DATA & STATE ====================
-    const APP_VERSION = 'v0.1.14';
+    const APP_VERSION = 'v0.1.15';
     function applyAppVersion() {
       document.title = `Rafanan CBT ${APP_VERSION}`;
       document.querySelectorAll('[data-app-version]').forEach((el) => {
@@ -1637,16 +1641,21 @@
       {
         type: 'pg',
         typeLabel: 'Pilihan Ganda',
-        text: 'Hasil dari 24 × 5 − 36 : 4 adalah ...',
-        options: ['108', '111', '129', '132'],
+        text: 'Jika $a = \\frac{3}{4}$ dan $b = \\sqrt{\\frac{9}{16}}$, maka hasil dari $a + b \\times 2^{2} - \\pi^{0}$ adalah ...',
+        options: ['$\\frac{7}{4}$', '$\\frac{11}{4}$', '$\\sqrt{\\frac{121}{4}}$', '$\\frac{9}{4} \\pm 1$'],
         answer: 1
       },
       {
         type: 'mcma',
         typeLabel: 'PGK MCMA',
-        text: 'Pilihlah semua bilangan di bawah ini yang merupakan bilangan prima.',
-        options: ['11', '15', '23', '27'],
-        answer: [0, 2]
+        text: 'Pilihlah semua pernyataan matematika yang bernilai benar (dengan $\\pi \\approx \\frac{22}{7}$ dan $\\triangle ABC$ sebarang segitiga):',
+        options: [
+          '$\\sqrt{\\frac{16}{25}} = \\frac{4}{5}$',
+          '$\\frac{2}{3} \\le \\frac{3}{5}$',
+          '$\\angle A + \\angle B + \\angle C = 180^{\\circ}$ pada setiap $\\triangle ABC$',
+          '$\\sqrt{9 + 16} \\neq \\sqrt{9} + \\sqrt{16}$'
+        ],
+        answer: [0, 2, 3]
       },
       {
         type: 'kategori',
@@ -1788,6 +1797,39 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    // ==================== KATEX MATH RENDERER (SAFE \n -> <br> ORDER) ====================
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMathLatex(latex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === 'function') {
+        try {
+          return window.katex.renderToString(latex, {
+            displayMode,
+            throwOnError: false,
+            strict: false
+          });
+        } catch (_) {}
+      }
+      return escHtml(latex);
+    }
+
+    function formatRichHtml(raw) {
+      const escaped = escHtml(raw || '').replace(/\n/g, '<br>');
+      return escaped.replace(/\$([^$]+)\$/g, (_, tex) => {
+        const cleanTex = tex.replace(/<br>/g, ' ').replace(/\\\\/g, '\\').trim();
+        const dispTex = cleanTex.includes('\\frac') && !cleanTex.startsWith('\\displaystyle')
+          ? `\\displaystyle ${cleanTex}`
+          : cleanTex;
+        return renderMathLatex(dispTex, false);
+      });
+    }
 
     // ==================== BODY SCROLL LOCK ====================
     const MODAL_IDS = ['modal-login', 'modal-grid', 'modal-image-zoom', 'modal-token', 'modal-rules', 'modal-confirm'];
@@ -2605,7 +2647,7 @@
       const passWrap = $('q-passage-wrap');
       if (q.passage && q.passage.length) {
         passWrap.classList.remove('hidden');
-        $('q-passage-body').innerHTML = q.passage.map((p) => `<p class="${fs.pass}">${p}</p>`).join('');
+        $('q-passage-body').innerHTML = q.passage.map((p) => `<p class="${fs.pass}">${formatRichHtml(p)}</p>`).join('');
       } else {
         passWrap.classList.add('hidden');
       }
@@ -2619,7 +2661,7 @@
         imgWrap.classList.add('hidden');
       }
 
-      $('q-text').textContent = q.text;
+      $('q-text').innerHTML = formatRichHtml(q.text);
       $('q-text').className = `text-ink ${fs.q} leading-relaxed font-medium mb-4`;
 
       const hintEl = $('q-format-hint');
@@ -2644,7 +2686,7 @@
           const val = Array.isArray(selected) ? selected[sIdx] : null;
           return `
             <div class="rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p class="${fs.opt} font-medium text-ink leading-snug flex-1">${st.text}</p>
+              <p class="${fs.opt} font-medium text-ink leading-snug flex-1">${formatRichHtml(st.text)}</p>
               <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
                 <button type="button" data-st-idx="${sIdx}" data-st-val="true" class="kat-btn px-4 py-2 rounded-full text-xs font-bold tactile flex items-center justify-center gap-1.5 border ${val === true ? 'btn-success-grad border-transparent' : 'bg-slate-50 border-slate-200 text-muted hover:text-ink'}">
                   <i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.25]"></i>
@@ -2675,7 +2717,7 @@
               <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition border ${isSel ? 'btn-primary-grad border-transparent' : 'bg-white border-slate-300'}">
                 ${isSel ? '<i data-lucide="check" class="w-4 h-4 stroke-[2.75]"></i>' : ''}
               </span>
-              <span class="${fs.opt} font-medium text-ink leading-snug">${opt}</span>
+              <span class="${fs.opt} font-medium text-ink leading-snug">${formatRichHtml(opt)}</span>
             </button>
           `;
         }).join('');
@@ -2727,7 +2769,7 @@
                   <button type="button" data-left="${lIdx}" class="match-left-btn w-full text-left p-3.5 rounded-2xl border tactile flex items-center justify-between gap-2.5 ${isAct ? 'border-blue-500 bg-blue-50/80 ring-2 ring-blue-200' : 'border-slate-200/80 bg-white hover:border-slate-300'}">
                     <div class="flex items-center gap-2.5 min-w-0">
                       <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${pairColors[lIdx % pairColors.length]}">${lIdx + 1}</span>
-                      <span class="${fs.opt} font-medium text-ink leading-snug">${item}</span>
+                      <span class="${fs.opt} font-medium text-ink leading-snug">${formatRichHtml(item)}</span>
                     </div>
                     <span class="lg:hidden shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold ${matchedR !== null ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-muted'}">
                       ${matchedR !== null ? `↔ ${q.rightItems[matchedR]}` : 'Belum'}
@@ -2751,7 +2793,7 @@
                   const isActR = activeRight === rIdx;
                   return `
                     <button type="button" data-right="${rIdx}" class="match-right-btn w-full p-3.5 rounded-2xl border tactile flex items-center justify-between gap-2 ${isActR ? 'border-blue-500 bg-blue-50/80 ring-2 ring-blue-200' : isPaired ? 'border-blue-400 bg-blue-50/50' : 'border-slate-200/80 bg-white hover:bg-slate-50'}">
-                      <span class="${fs.opt} font-semibold text-ink">${rItem}</span>
+                      <span class="${fs.opt} font-semibold text-ink">${formatRichHtml(rItem)}</span>
                       ${isPaired ? `<span class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${pairColors[ownerIdx % pairColors.length]}">${ownerIdx + 1}</span>` : '<span class="w-5 h-5 rounded-full bg-slate-100 shrink-0"></span>'}
                     </button>
                   `;
@@ -2867,7 +2909,7 @@
           return `
             <button type="button" data-opt="${optIdx}" class="opt-btn w-full text-left p-3.5 sm:p-4 landscape-option-card rounded-2xl border tactile flex items-center gap-3.5 ${isSel ? 'border-blue-500 bg-blue-50/75 shadow-sm' : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/60'}">
               <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition ${isSel ? 'btn-primary-grad' : 'bg-slate-100 text-ink'}">${letters[optIdx]}</span>
-              <span class="${fs.opt} font-medium text-ink leading-snug">${opt}</span>
+              <span class="${fs.opt} font-medium text-ink leading-snug">${formatRichHtml(opt)}</span>
             </button>
           `;
         }).join('');
