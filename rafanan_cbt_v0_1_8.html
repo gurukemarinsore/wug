@@ -1,0 +1,3201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Rafanan CBT v0.1.8</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'sans-serif'],
+            display: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0F172A',
+            muted: '#64748B',
+            iosbg: '#F4F5F9',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --grad-primary: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      --grad-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      --grad-warn: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      --grad-danger: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      --ios-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --exit-ease: cubic-bezier(0.4, 0, 0.6, 1);
+      --drawer-ease: cubic-bezier(0.37, 0, 0.63, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif;
+      background-color: #F4F5F9;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ios-canvas {
+      background:
+        radial-gradient(circle at 10% 4%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(124, 58, 237, 0.06) 0%, transparent 38%),
+        #F4F5F9;
+    }
+
+    .ios-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 14px 36px -12px rgba(15, 23, 42, 0.14),
+        0 2px 8px -2px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px) saturate(160%);
+      -webkit-backdrop-filter: blur(10px) saturate(160%);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      box-shadow:
+        0 10px 28px -8px rgba(15, 23, 42, 0.12),
+        0 2px 6px -1px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .top-fade-mask {
+      background: linear-gradient(180deg, rgba(244, 245, 249, 0.98) 0%, rgba(244, 245, 249, 0.86) 65%, rgba(244, 245, 249, 0) 100%);
+    }
+    .bottom-fade-mask {
+      background: linear-gradient(0deg, rgba(244, 245, 249, 0.98) 0%, rgba(244, 245, 249, 0.86) 68%, rgba(244, 245, 249, 0) 100%);
+    }
+
+    .stack-card-wrap {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 14px;
+    }
+    .stack-card-wrap::before,
+    .stack-card-wrap::after {
+      content: '';
+      position: absolute;
+      height: 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      pointer-events: none;
+    }
+    .stack-card-wrap::before {
+      bottom: -6px;
+      left: 14px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      z-index: -1;
+    }
+    .stack-card-wrap::after {
+      bottom: -11px;
+      left: 26px;
+      right: 26px;
+      background: rgba(255, 255, 255, 0.55);
+      z-index: -2;
+    }
+
+    .btn-primary-grad {
+      background: var(--grad-primary);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.45);
+    }
+    .btn-success-grad {
+      background: var(--grad-success);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
+    }
+    .btn-warn-grad {
+      background: var(--grad-warn);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.4);
+    }
+    .btn-danger-grad {
+      background: var(--grad-danger);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Previous Button: Horizontally Mirrored Blue Gradient (225deg, #2563EB inner -> #0EA5E9 outer) */
+    .btn-prev-soft {
+      background: linear-gradient(225deg, #2563EB 0%, #0EA5E9 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.42);
+    }
+    /* Next Button: Primary Blue to Purple Gradient */
+    .btn-next-blue {
+      background: var(--grad-primary);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.45);
+    }
+
+    .tactile {
+      transition: transform 0.2s var(--ios-ease), opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tactile:active {
+      transform: scale(0.96);
+    }
+
+    .segmented-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .seg-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
+      border-radius: 9999px;
+      background: #0F172A;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.22);
+      transition: transform 0.36s var(--ios-ease), width 0.36s var(--ios-ease);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .seg-indicator-light {
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      transition: color 0.25s ease;
+    }
+
+    .fade-pop {
+      animation: fadePop 0.24s var(--spring-ease);
+    }
+    .slide-down-panel {
+      animation: slideDownPanel 0.26s var(--spring-ease);
+    }
+
+    /* Unified Expanding Header Card (220ms open spring / 160ms close exit, pure height dropdown) */
+    .header-expand-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.16s var(--exit-ease);
+      will-change: grid-template-rows;
+    }
+    .header-expand-wrap.is-open {
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.22s var(--spring-ease);
+    }
+    .header-expand-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Bottom-Up & Top-Down Sheet Modal (1-50 Grid, 260ms open spring / 180ms close exit, no blur) */
+    .sheet-backdrop {
+      opacity: 0;
+      transition: opacity 0.18s var(--exit-ease);
+    }
+    .sheet-backdrop.is-open {
+      opacity: 1;
+      transition: opacity 0.26s var(--spring-ease);
+    }
+    .sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.18s var(--exit-ease);
+      will-change: transform;
+    }
+    .sheet-backdrop.is-open .sheet-panel {
+      transform: translateY(0);
+      transition: transform 0.26s var(--spring-ease);
+    }
+
+    /* Asymmetric Center Modal Transitions (240ms spring in / 160ms fast out) */
+    .modal-backdrop {
+      opacity: 0;
+      transition: opacity 0.16s var(--exit-ease);
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      transition: opacity 0.24s var(--spring-ease);
+    }
+    .modal-card {
+      opacity: 0;
+      transform: scale(0.95) translateY(8px);
+      transition: opacity 0.16s var(--exit-ease), transform 0.16s var(--exit-ease);
+    }
+    .modal-backdrop.is-open .modal-card {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      transition: opacity 0.24s var(--spring-ease), transform 0.24s var(--spring-ease);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.12s !important;
+      }
+      .sheet-panel, .modal-card, .header-expand-wrap {
+        transform: none !important;
+      }
+    }
+
+
+    @keyframes fadePop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideDownPanel {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .landscape-compact-header {
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.4rem !important;
+      }
+      .landscape-compact-main {
+        padding-top: 4.1rem !important;
+        padding-bottom: 4.3rem !important;
+      }
+      .landscape-options-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+      }
+      .landscape-option-card {
+        padding: 0.6rem 0.75rem !important;
+      }
+      .landscape-question-card {
+        padding: 0.9rem 1.1rem !important;
+      }
+      .landscape-bottom-bar {
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .exam-expand-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    }
+    .exam-expand-wrap.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .exam-expand-inner {
+      overflow: hidden;
+    }
+
+    .preload-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 280ms ease-out;
+      pointer-events: none;
+    }
+    .preload-img.is-loaded {
+      opacity: 1;
+    }
+
+    @media (min-width: 1024px) {
+      html:has(#view-exam:not(.hidden)),
+      body:has(#view-exam:not(.hidden)) {
+        overflow: hidden;
+        height: 100%;
+      }
+      #exam-scroll-body {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.42) transparent;
+      }
+      #exam-scroll-body::-webkit-scrollbar {
+        width: 8px;
+      }
+      #exam-scroll-body::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      #exam-scroll-body::-webkit-scrollbar-thumb {
+        background-color: rgba(148, 163, 184, 0.42);
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+      #exam-scroll-body::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(100, 116, 139, 0.62);
+      }
+      #question-card-container {
+        min-height: calc(100dvh - 150px);
+        display: flex;
+        flex-direction: column;
+      }
+      #exam-scroll-body.has-aside {
+        padding-right: 340px;
+      }
+      #desktop-nav-aside {
+        position: fixed;
+        top: 72px;
+        right: 16px;
+        bottom: 16px;
+        width: 324px;
+        z-index: 26;
+        display: flex;
+        flex-direction: column;
+      }
+      /* Desktop Floating Profile Popover (matching Daftar Soal width & 16px rhythm) */
+      #exam-info-popover.header-expand-wrap {
+        position: fixed;
+        top: 72px;
+        left: 16px;
+        width: 324px;
+        z-index: 40;
+        display: block;
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+        pointer-events: none;
+        transition: opacity 0.16s var(--exit-ease), transform 0.2s var(--exit-ease);
+      }
+      #exam-info-popover.header-expand-wrap.is-open {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+        transition: opacity 0.2s var(--spring-ease), transform 0.24s var(--spring-ease);
+      }
+      #exam-info-popover .header-expand-inner {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(18px) saturate(170%);
+        -webkit-backdrop-filter: blur(18px) saturate(170%);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 26px;
+        box-shadow: 0 22px 48px -18px rgba(15, 23, 42, 0.24), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+        padding: 18px;
+      }
+      #exam-info-popover .popover-inner-pad {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+      }
+      #desktop-nav-aside.is-closed {
+        display: none !important;
+      }
+      #desktop-nav-aside .desk-nav-panel {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+      }
+      #desktop-nav-grid {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        align-content: start;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.42) transparent;
+      }
+      #desk-action-bar {
+        position: fixed;
+        bottom: 16px;
+        left: 0;
+        right: 0;
+        z-index: 25;
+        pointer-events: none;
+      }
+      #desk-action-bar.has-aside {
+        right: 340px;
+      }
+      #desk-action-bar .desk-bar-pill {
+        pointer-events: auto;
+      }
+    }
+
+    /* Fullscreen Lightbox Auto-Fit (No Cropping on HP or Desktop) */
+    #zoom-content > svg,
+    #zoom-content > img {
+      width: 100%;
+      height: 100%;
+      max-width: 100vw;
+      max-height: 100dvh;
+      object-fit: contain;
+      display: block;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body class="ios-canvas min-h-screen selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ==================== VIEW 1: LANDING (SMPN 3 JAYAPURA • BRIGHT BLUE) ==================== -->
+  <section id="view-login" class="relative h-[100dvh] w-full overflow-hidden flex flex-col justify-between bg-[#E0F2FE] text-ink fade-pop">
+    <!-- Bright light-blue, bright-blue & white wave background -->
+    <svg
+      class="absolute inset-0 w-full h-full pointer-events-none select-none"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="skyBase" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F0F9FF" />
+          <stop offset="50%" stop-color="#BAE6FD" />
+          <stop offset="100%" stop-color="#38BDF8" />
+        </linearGradient>
+        <radialGradient id="whiteGlow" cx="18%" cy="22%" r="52%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="brightBlueOrb" cx="86%" cy="32%" r="48%">
+          <stop offset="0%" stop-color="#2563EB" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#2563EB" stop-opacity="0" />
+        </radialGradient>
+        <pattern id="lightGrid" width="52" height="52" patternUnits="userSpaceOnUse">
+          <path d="M 52 0 L 0 0 0 52" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1" />
+        </pattern>
+        <linearGradient id="blueWave1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.26" />
+          <stop offset="100%" stop-color="#2563EB" stop-opacity="0.2" />
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="900" fill="url(#skyBase)" />
+      <rect width="1440" height="900" fill="url(#lightGrid)" />
+      <rect width="1440" height="900" fill="url(#whiteGlow)" />
+      <rect width="1440" height="900" fill="url(#brightBlueOrb)" />
+      <path d="M 0 690 C 320 600, 620 790, 990 650 C 1200 570, 1340 600, 1440 550 L 1440 900 L 0 900 Z" fill="rgba(255,255,255,0.62)" />
+      <path d="M 0 755 C 360 675, 700 845, 1080 715 C 1260 655, 1360 685, 1440 650 L 1440 900 L 0 900 Z" fill="url(#blueWave1)" />
+      <path d="M 0 815 C 390 755, 780 875, 1180 780 C 1320 745, 1390 755, 1440 740 L 1440 900 L 0 900 Z" fill="rgba(255,255,255,0.8)" />
+      <circle cx="190" cy="165" r="5" fill="#FFFFFF" opacity="0.9" />
+      <circle cx="530" cy="125" r="4" fill="#38BDF8" opacity="0.65" />
+      <circle cx="1315" cy="180" r="6" fill="#FFFFFF" opacity="0.85" />
+    </svg>
+
+    <!-- Top Brand Header (Unboxed full school logo with preload fade, version pill top-right) -->
+    <header class="relative z-20 max-w-6xl w-full mx-auto px-5 sm:px-10 pt-5 sm:pt-7 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="relative h-9 sm:h-10 w-auto flex items-center justify-center shrink-0">
+          <span data-logo-fallback class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-blue-600 transition-opacity duration-200">
+            <i data-lucide="school" class="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.9]"></i>
+          </span>
+          <img
+            data-school-logo
+            alt="Logo SMP Negeri 3 Jayapura"
+            class="h-9 sm:h-10 w-auto object-contain opacity-0 transition-opacity duration-300 ease-out absolute inset-0 m-auto"
+          />
+        </div>
+        <div class="leading-tight min-w-0">
+          <span class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 block truncate">SMP Negeri 3 Jayapura</span>
+          <span class="text-[11px] font-semibold text-blue-700/90 block">CBT Online</span>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-white/85 border border-sky-200/80 text-[10px] sm:text-[11px] font-bold text-sky-800 tabular-nums shrink-0">v0.1.8</span>
+    </header>
+
+    <!-- Center Responsive Hero (No scroll on HP or laptop) -->
+    <main class="relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-10 flex-1 min-h-0 flex items-start pt-16 sm:pt-20 lg:items-center lg:pt-0">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+        <!-- Copy Column (Balanced slightly lower on HP, left-center on desktop) -->
+        <div class="lg:col-span-6 relative z-20 text-center lg:text-left space-y-4 sm:space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-sky-200/90 shadow-xs text-[11px] font-bold text-sky-800">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            <span>Tahun Ajaran 2026</span>
+          </div>
+
+          <h1 class="text-[28px] sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.2] text-slate-900">
+            Selamat Datang di <span class="text-blue-600 block">CBT Online SMP Negeri 3 Jayapura</span>
+          </h1>
+
+          <p class="text-[14px] sm:text-base text-slate-700 leading-relaxed max-w-md mx-auto lg:mx-0">
+            Masuk menggunakan akun peserta untuk mulai mengerjakan ujian.
+          </p>
+
+          <div class="pt-2 flex items-center justify-center lg:justify-start">
+            <button
+              id="open-login-btn"
+              type="button"
+              class="px-9 py-3.5 rounded-2xl btn-primary-grad font-bold text-sm flex items-center justify-center gap-2 shadow-[0_14px_28px_-8px_rgba(37,99,235,0.45)] ring-2 ring-white/85 tactile"
+            >
+              <span>Masuk</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.25]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Right Illustration Column (Hidden on mobile; mobile uses anchored bottom-right layer below) -->
+        <div class="hidden lg:flex lg:col-span-6 justify-center">
+          <div class="relative w-[330px]">
+            <div class="absolute -inset-7 rounded-full border-2 border-dashed border-white/75 pointer-events-none"></div>
+            <svg viewBox="0 0 340 360" class="w-full h-auto drop-shadow-[0_22px_40px_rgba(14,116,144,0.18)]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi kartu soal ujian">
+              <g transform="translate(22, 14) rotate(-3 148 165)">
+                <rect x="0" y="0" width="290" height="316" rx="28" fill="#FFFFFF" stroke="#E0F2FE" stroke-width="2" />
+                <rect x="26" y="30" width="102" height="13" rx="6.5" fill="#38BDF8" />
+                <rect x="26" y="56" width="218" height="9" rx="4.5" fill="#CBD5E1" />
+                <rect x="26" y="74" width="174" height="9" rx="4.5" fill="#E2E8F0" />
+                <rect x="26" y="108" width="238" height="46" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.6" />
+                <circle cx="52" cy="131" r="10.5" fill="#2563EB" />
+                <path d="M47 131 l3.2 3.2 l6 -6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="74" y="126" width="136" height="9.5" rx="4.75" fill="#60A5FA" />
+                <rect x="26" y="166" width="238" height="46" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+                <circle cx="52" cy="189" r="10.5" fill="#E2E8F0" />
+                <rect x="74" y="184" width="114" height="9.5" rx="4.75" fill="#CBD5E1" />
+                <rect x="26" y="224" width="238" height="46" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+                <circle cx="52" cy="247" r="10.5" fill="#E2E8F0" />
+                <rect x="74" y="242" width="150" height="9.5" rx="4.75" fill="#CBD5E1" />
+                <rect x="26" y="286" width="238" height="8" rx="4" fill="#E0F2FE" />
+                <rect x="26" y="286" width="170" height="8" rx="4" fill="#0EA5E9" />
+              </g>
+              <g transform="translate(8, 250) rotate(5 74 36)">
+                <rect x="0" y="0" width="142" height="66" rx="18" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.8" />
+                <circle cx="32" cy="33" r="15" fill="#0EA5E9" />
+                <path d="M25.5 33 l4.6 4.6 l8.4 -9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="57" y="23" width="64" height="9" rx="4.5" fill="#0F172A" />
+                <rect x="57" y="39" width="44" height="7" rx="3.5" fill="#94A3B8" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Anchored Illustration (Tucked naturally bottom-right above waves, zero crowding with headline) -->
+    <div class="lg:hidden pointer-events-none select-none absolute -right-4 bottom-12 sm:bottom-14 z-10 w-[235px] sm:w-[275px] opacity-95">
+      <svg viewBox="0 0 340 360" class="w-full h-auto drop-shadow-[0_18px_30px_rgba(14,116,144,0.18)]" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g transform="translate(22, 14) rotate(-6 148 165)">
+          <rect x="0" y="0" width="290" height="316" rx="28" fill="#FFFFFF" stroke="#E0F2FE" stroke-width="2" />
+          <rect x="26" y="30" width="102" height="13" rx="6.5" fill="#38BDF8" />
+          <rect x="26" y="56" width="218" height="9" rx="4.5" fill="#CBD5E1" />
+          <rect x="26" y="74" width="174" height="9" rx="4.5" fill="#E2E8F0" />
+          <rect x="26" y="108" width="238" height="46" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.6" />
+          <circle cx="52" cy="131" r="10.5" fill="#2563EB" />
+          <path d="M47 131 l3.2 3.2 l6 -6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="74" y="126" width="136" height="9.5" rx="4.75" fill="#60A5FA" />
+          <rect x="26" y="166" width="238" height="46" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+          <circle cx="52" cy="189" r="10.5" fill="#E2E8F0" />
+          <rect x="74" y="184" width="114" height="9.5" rx="4.75" fill="#CBD5E1" />
+          <rect x="26" y="224" width="238" height="46" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+          <circle cx="52" cy="247" r="10.5" fill="#E2E8F0" />
+          <rect x="74" y="242" width="150" height="9.5" rx="4.75" fill="#CBD5E1" />
+          <rect x="26" y="286" width="238" height="8" rx="4" fill="#E0F2FE" />
+          <rect x="26" y="286" width="170" height="8" rx="4" fill="#0EA5E9" />
+        </g>
+        <g transform="translate(8, 248) rotate(5 74 36)">
+          <rect x="0" y="0" width="142" height="66" rx="18" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.8" />
+          <circle cx="32" cy="33" r="15" fill="#0EA5E9" />
+          <path d="M25.5 33 l4.6 4.6 l8.4 -9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="57" y="23" width="64" height="9" rx="4.5" fill="#0F172A" />
+          <rect x="57" y="39" width="44" height="7" rx="3.5" fill="#94A3B8" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Compact Centered Footer -->
+    <footer class="relative z-20 max-w-6xl w-full mx-auto px-5 sm:px-10 pb-5 sm:pb-6 flex items-center justify-center text-center text-[11px] font-medium text-sky-900/75 shrink-0">
+      <p>Didukung oleh <strong class="font-bold text-sky-950">Rafanan CBT</strong></p>
+    </footer>
+  </section>
+
+  <!-- ==================== VIEW 2: HOME (EDGE-TO-EDGE PROFILE + ACCORDION EXAM CARDS) ==================== -->
+  <section id="view-home" class="hidden min-h-screen pb-8 fade-pop">
+    <!-- Edge-to-Edge Centered Student Identity Card (flush top/left/right) -->
+    <div class="relative w-full glass-panel rounded-t-none rounded-b-[28px] border-t-0 border-x-0 px-5 pt-6 pb-5 text-center">
+      <div class="max-w-2xl mx-auto relative">
+        <button
+          id="logout-btn"
+          type="button"
+          title="Keluar Akun"
+          aria-label="Keluar Akun"
+          class="absolute -top-1 right-0 h-9 w-9 sm:w-auto sm:px-3 rounded-full bg-red-50 hover:bg-red-100 border border-red-100 text-red-600 text-xs font-semibold flex items-center justify-center gap-1.5 tactile"
+        >
+          <i data-lucide="log-out" class="w-3.5 h-3.5 stroke-[2]"></i>
+          <span class="hidden sm:inline">Keluar</span>
+        </button>
+
+        <div class="relative w-16 h-16 rounded-full btn-primary-grad mx-auto flex items-center justify-center text-xl font-extrabold shadow-[0_10px_24px_-8px_rgba(37,99,235,0.45)] ring-4 ring-white/90 overflow-hidden">
+          <span id="profile-initials">PS</span>
+          <img data-profile-avatar alt="Foto Profil" class="preload-img object-cover object-top" />
+        </div>
+
+        <h2 id="profile-name" class="mt-3 text-lg sm:text-xl font-bold text-ink leading-snug max-w-[280px] sm:max-w-sm mx-auto break-words">Peserta Ujian</h2>
+
+        <div class="mt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-slate-600 tabular-nums">
+          <span>NIS <strong class="text-ink font-semibold">24108</strong></span>
+          <span class="text-slate-300">•</span>
+          <span>NISN <strong class="text-ink font-semibold">0114829305</strong></span>
+          <span class="text-slate-300">•</span>
+          <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Kelas 7A</span>
+        </div>
+
+        <p class="mt-2 text-xs text-muted tabular-nums">No. Peserta <strong class="text-ink font-semibold">2026071409</strong></p>
+      </div>
+    </div>
+
+    <!-- Exam List Section (stays floating with comfortable side padding) -->
+    <div class="max-w-2xl mx-auto px-4 pt-5 space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-base sm:text-lg font-bold text-ink tracking-tight">Daftar Ujian</h3>
+        <span id="home-exam-count" class="px-2.5 py-1 rounded-full bg-slate-200/70 text-[11px] font-semibold text-muted tabular-nums">2 ujian</span>
+      </div>
+
+      <!-- Segmented Pill Filter (Focus on Today by default) -->
+      <div class="flex justify-start">
+        <div id="home-seg-group" class="segmented-wrap bg-slate-200/75 p-1 rounded-full w-full sm:w-auto">
+          <div id="home-seg-indicator" class="seg-indicator"></div>
+          <button type="button" data-seg="today" class="home-seg-btn seg-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold text-white whitespace-nowrap">Hari Ini</button>
+          <button type="button" data-seg="upcoming" class="home-seg-btn seg-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold text-muted whitespace-nowrap">Mendatang</button>
+          <button type="button" data-seg="completed" class="home-seg-btn seg-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold text-muted whitespace-nowrap">Selesai</button>
+        </div>
+      </div>
+
+      <div id="exam-list-container" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: EXAM ==================== -->
+  <section id="view-exam" class="hidden min-h-screen">
+    <!-- Top Frosted Glass Edge-to-Edge Exam Header (flush top/left/right) -->
+    <header class="fixed top-0 left-0 right-0 z-30 p-0">
+      <div id="exam-header-card" class="w-full glass-pill rounded-t-none rounded-b-[24px] border-t-0 border-x-0 px-3 sm:px-5 pt-2.5 pb-0 landscape-compact-header relative transition-shadow duration-300">
+        <div class="w-full max-w-[1600px] mx-auto">
+          <!-- Top Bar Row + Fixed Progress Bar Anchor -->
+          <div class="relative pb-2">
+            <div class="flex items-center justify-between gap-2">
+              <!-- Left: Avatar + Full Student Name on Desktop (Expands Unified Header Card) -->
+              <button
+                id="open-exam-info-btn"
+                type="button"
+                aria-expanded="false"
+                title="Info Peserta &amp; Keluar Ujian"
+                class="flex items-center gap-2 pr-2.5 py-0.5 rounded-full hover:bg-slate-100/90 tactile min-w-0"
+              >
+                <span class="relative w-8 h-8 rounded-full btn-primary-grad flex items-center justify-center text-xs font-bold shrink-0 ring-2 ring-white/90 overflow-hidden">
+                  <span id="header-avatar-initials">PS</span>
+                  <img data-profile-avatar alt="Foto Profil" class="preload-img object-cover object-top" />
+                </span>
+                <span id="header-student-name" class="hidden lg:inline text-xs sm:text-[13px] font-bold text-ink truncate max-w-[300px]">Peserta Ujian</span>
+                <i id="header-chevron-icon" data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted shrink-0 stroke-[2] transition-transform duration-300"></i>
+              </button>
+
+              <!-- Right: Font Controls + Timer + Daftar Soal Toggle (Mobile & Desktop) -->
+              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div id="exam-timer-pill" class="h-8 px-2.5 sm:px-3 rounded-full bg-slate-100 text-ink text-xs font-bold tabular-nums flex items-center gap-1 transition">
+                  <i data-lucide="clock" class="w-3.5 h-3.5 stroke-[2]"></i>
+                  <span id="exam-timer-text">60:00</span>
+                </div>
+
+                <!-- Mobile 1-tap Aa button -->
+                <button
+                  id="open-font-btn"
+                  type="button"
+                  title="Ukuran Teks: Sedang (Ketuk untuk ubah)"
+                  aria-label="Ubah ukuran teks soal"
+                  class="lg:hidden h-8 w-10 rounded-full bg-slate-100 hover:bg-slate-200/80 text-ink text-[12px] leading-none font-bold flex items-center justify-center tactile transition-all duration-150"
+                >
+                  <span id="font-btn-label" class="leading-none transition-all duration-150">Aa</span>
+                </button>
+
+                <!-- Desktop 3-option 'A' Icon Font Selector (No text labels) -->
+                <div class="hidden lg:inline-flex items-center bg-slate-100 p-0.5 rounded-full gap-0.5" role="group" aria-label="Pilih ukuran teks soal">
+                  <button type="button" data-desk-fsize="small" title="Kecil (14 px)" aria-label="Ukuran teks kecil" class="desk-font-btn w-8 h-7 rounded-full font-bold flex items-center justify-center transition text-muted hover:text-ink">
+                    <span class="text-[11px] leading-none">A</span>
+                  </button>
+                  <button type="button" data-desk-fsize="medium" title="Sedang (16 px)" aria-label="Ukuran teks sedang" class="desk-font-btn w-8 h-7 rounded-full font-bold flex items-center justify-center transition bg-blue-600 text-white shadow-xs">
+                    <span class="text-[13.5px] leading-none">A</span>
+                  </button>
+                  <button type="button" data-desk-fsize="large" title="Besar (18 px)" aria-label="Ukuran teks besar" class="desk-font-btn w-8 h-7 rounded-full font-bold flex items-center justify-center transition text-muted hover:text-ink">
+                    <span class="text-[16px] leading-none">A</span>
+                  </button>
+                </div>
+
+                <button
+                  id="open-grid-btn"
+                  type="button"
+                  aria-expanded="true"
+                  title="Buka / Tutup Daftar Soal"
+                  class="h-8 px-3 sm:px-3.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold tabular-nums flex items-center gap-1.5 shadow-xs tactile"
+                >
+                  <i data-lucide="layout-grid" class="w-3.5 h-3.5 stroke-[1.9]"></i>
+                  <span class="hidden lg:inline">Daftar Soal</span>
+                  <span class="lg:hidden"><span id="exam-q-counter">1</span> / 50</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Flush Rounded Progress Bar (Stays fixed below top bar) -->
+            <div class="absolute bottom-0 left-2.5 right-2.5 h-[3px] bg-slate-200/70 rounded-full overflow-hidden">
+              <div id="exam-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--grad-primary);"></div>
+            </div>
+          </div>
+
+          <!-- Unified Expanding Profile & Exit Section Inside Same Header Card (No Divider Line) -->
+          <div id="exam-info-popover" class="header-expand-wrap">
+            <div class="header-expand-inner relative">
+              <button
+                id="close-exam-info-desk-btn"
+                type="button"
+                aria-label="Tutup Panel Info"
+                title="Tutup"
+                class="hidden lg:flex absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200/80 text-ink items-center justify-center tactile z-10"
+              >
+                <i data-lucide="x" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+              </button>
+              <div class="popover-inner-pad pt-3.5 pb-2.5 space-y-3">
+                <div class="text-center px-2">
+                  <div class="relative w-12 h-12 rounded-full btn-primary-grad mx-auto flex items-center justify-center text-sm font-extrabold shadow-[0_8px_18px_-6px_rgba(37,99,235,0.4)] ring-2 ring-white overflow-hidden">
+                    <span id="drawer-avatar-initials">PS</span>
+                    <img data-profile-avatar alt="Foto Profil" class="preload-img object-cover object-top" />
+                  </div>
+                  <div id="info-student-name-wrap" class="mt-2 overflow-hidden">
+                    <p id="info-student-name" class="text-sm font-bold text-ink leading-snug max-w-[260px] mx-auto break-words">Peserta Ujian</p>
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[11px] font-medium text-slate-500 tabular-nums">
+                    <span>NIS <strong class="text-ink font-semibold">24108</strong></span>
+                    <span class="text-slate-300">•</span>
+                    <span>NISN <strong class="text-ink font-semibold">0114829305</strong></span>
+                    <span class="text-slate-300">•</span>
+                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">Kelas 7A</span>
+                  </div>
+                  <p class="mt-1 text-[11px] text-slate-500 font-medium tabular-nums">No. Peserta <strong class="text-ink font-semibold">2026071409</strong></p>
+                </div>
+
+                <div class="bg-white/80 border border-slate-200/60 rounded-2xl px-3.5 py-2.5">
+                  <p class="text-[11px] text-muted">Ujian Sedang Berlangsung</p>
+                  <p id="info-exam-title" class="text-xs sm:text-sm font-semibold text-ink mt-0.5">Matematika</p>
+                  <div class="flex items-center gap-1.5 flex-nowrap mt-2">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold tabular-nums whitespace-nowrap">
+                      <i data-lucide="file-text" class="w-3 h-3 shrink-0 stroke-[2]"></i>
+                      <span id="info-exam-qcount">50 Soal</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold tabular-nums whitespace-nowrap">
+                      <i data-lucide="clock" class="w-3 h-3 shrink-0 stroke-[2]"></i>
+                      <span id="info-exam-duration">60 Menit</span>
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  id="exam-exit-btn"
+                  type="button"
+                  class="w-full py-3 rounded-2xl btn-danger-grad text-xs font-bold flex items-center justify-center gap-2 tactile"
+                >
+                  <i data-lucide="log-out" class="w-4 h-4 stroke-[2]"></i>
+                  <span>Keluar Ujian</span>
+                </button>
+
+                <div class="flex lg:hidden justify-center pt-0.5">
+                  <button
+                    id="close-exam-info-btn"
+                    type="button"
+                    aria-label="Tutup Panel Info"
+                    class="px-5 py-1 rounded-full bg-slate-200/70 hover:bg-slate-300/70 text-muted hover:text-ink flex items-center justify-center tactile"
+                  >
+                    <i data-lucide="chevron-up" class="w-4 h-4 stroke-[2.25]"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Dedicated Exam Scroll Container (Desktop scrollbar stays cleanly below header) -->
+    <div id="exam-scroll-body" class="has-aside">
+    <main class="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-4 pt-[66px] lg:pt-4 pb-[70px] lg:pb-[76px] landscape-compact-main">
+      <div id="exam-layout-wrap" class="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-5">
+
+        <!-- Left Column: Question Stage (Centers automatically when Daftar Soal panel is hidden) -->
+        <div id="exam-question-col" class="w-full flex-1 min-w-0 max-w-[960px] mx-auto space-y-4">
+          <div id="question-stage" class="relative overflow-x-clip">
+            <article id="question-card-container" class="ios-card rounded-[26px] p-5 sm:p-7 landscape-question-card relative z-10">
+              <div class="grid grid-cols-3 items-center gap-2 mb-4">
+                <div class="flex justify-start min-w-0">
+                  <span id="q-type-badge" class="px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold truncate">Pilihan Ganda</span>
+                </div>
+                <div class="flex justify-center">
+                  <span id="q-number-center" class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs sm:text-[13px] font-bold tabular-nums whitespace-nowrap shadow-xs">Soal 1</span>
+                </div>
+                <div class="flex justify-end min-w-0">
+                  <span id="q-status-badge" class="px-2.5 sm:px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold text-right truncate">Belum Dijawab</span>
+                </div>
+              </div>
+
+              <!-- Optional Reading Passage -->
+              <div id="q-passage-wrap" class="hidden mb-4 bg-slate-50/90 border border-slate-200/70 rounded-2xl p-4 space-y-2.5">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5 stroke-[2]"></i>
+                  <span>Bacaan / Stimulus Soal</span>
+                </p>
+                <div id="q-passage-body" class="space-y-2 text-ink/90 leading-relaxed"></div>
+              </div>
+
+              <!-- Optional Tappable Question Image (e.g., Pythagoras Triangle) -->
+              <div id="q-image-wrap" class="hidden mb-4">
+                <button
+                  id="q-image-btn"
+                  type="button"
+                  class="w-full rounded-2xl bg-slate-50 border border-slate-200/80 p-3 flex flex-col items-center gap-2 hover:border-blue-300 transition tactile"
+                >
+                  <div id="q-image-svg" class="w-full max-w-[260px]"></div>
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                    <i data-lucide="zoom-in" class="w-3.5 h-3.5 stroke-[2]"></i>
+                    <span>Ketuk gambar untuk perbesar</span>
+                  </span>
+                </button>
+              </div>
+
+              <div id="q-text" class="text-ink leading-relaxed font-medium mb-4"></div>
+
+              <p id="q-format-hint" class="hidden text-xs font-medium rounded-xl px-3 py-2 mb-3.5 flex items-center gap-2"></p>
+
+              <div id="q-options" class="space-y-2.5"></div>
+            </article>
+          </div>
+
+        </div>
+
+
+      </div>
+    </main>
+    </div>
+
+        <!-- Right Column (Desktop Only): Sticky Collapsible Daftar Soal Panel -->
+        <aside id="desktop-nav-aside" class="hidden lg:flex">
+          <div class="desk-nav-panel w-full glass-panel rounded-[26px] p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-ink">Daftar Soal</h3>
+              <div class="flex items-center gap-2">
+                <button
+                  id="close-desk-nav-btn"
+                  type="button"
+                  title="Tutup Daftar Soal"
+                  aria-label="Tutup Daftar Soal"
+                  class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200/80 text-ink flex items-center justify-center tactile"
+                >
+                  <i data-lucide="x" class="w-3.5 h-3.5 stroke-[2.2]"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="desk-nav-filter" class="segmented-wrap w-full bg-slate-200/70 p-1 rounded-full justify-between">
+              <div id="desk-nav-filter-ind" class="seg-indicator seg-indicator-light"></div>
+              <button type="button" data-nfilter="all" class="desk-nfilter-btn seg-btn flex-1 py-1 px-1 rounded-full text-[11px] font-semibold text-ink whitespace-nowrap">Semua <span class="nf-count-all tabular-nums opacity-75">50</span></button>
+              <button type="button" data-nfilter="empty" class="desk-nfilter-btn seg-btn flex-1 py-1 px-1 rounded-full text-[11px] font-semibold text-muted whitespace-nowrap">Belum <span class="nf-count-empty tabular-nums opacity-75">50</span></button>
+              <button type="button" data-nfilter="flagged" class="desk-nfilter-btn seg-btn flex-1 py-1 px-1 rounded-full text-[11px] font-semibold text-muted whitespace-nowrap">Ragu <span class="nf-count-flagged tabular-nums opacity-75">0</span></button>
+              <button type="button" data-nfilter="answered" class="desk-nfilter-btn seg-btn flex-1 py-1 px-1 rounded-full text-[11px] font-semibold text-muted whitespace-nowrap">Dijawab <span class="nf-count-answered tabular-nums opacity-75">0</span></button>
+            </div>
+
+            <div id="desktop-nav-grid" class="grid grid-cols-5 gap-2 overflow-y-auto px-1.5 py-1.5 content-start"></div>
+
+            <button
+              id="desk-submit-btn"
+              type="button"
+              class="w-full py-3.5 rounded-2xl btn-success-grad font-semibold text-sm flex items-center justify-center gap-2 tactile shrink-0"
+            >
+              <i data-lucide="check-circle-2" class="w-4 h-4 stroke-[2]"></i>
+              <span>Selesai</span>
+            </button>
+          </div>
+        </aside>
+
+    <!-- Desktop Fixed Bottom Centered 3-Capsule Action Bar (Always stays at bottom, centered to question card) -->
+    <div id="desk-action-bar" class="hidden lg:flex has-aside justify-center items-center px-5">
+      <div class="desk-bar-pill glass-pill rounded-full p-1.5 grid grid-cols-3 gap-1.5 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.2)] w-[480px]">
+        <button
+          id="desk-prev-btn"
+          type="button"
+          class="h-10 min-h-[40px] w-full px-4 rounded-full btn-prev-soft font-semibold text-xs leading-none flex items-center justify-center gap-1.5 tactile whitespace-nowrap"
+        >
+          <i data-lucide="chevron-left" class="w-4 h-4 shrink-0 stroke-[2]"></i>
+          <span>Sebelumnya</span>
+        </button>
+
+        <button
+          id="desk-flag-btn"
+          type="button"
+          class="h-10 min-h-[40px] w-full px-4 rounded-full ring-1 ring-inset ring-amber-300 bg-amber-50 text-amber-700 font-semibold text-xs leading-none flex items-center justify-center gap-1.5 tactile whitespace-nowrap"
+        >
+          <i data-lucide="flag" class="w-4 h-4 shrink-0 stroke-[2]"></i>
+          <span>Ragu-ragu</span>
+        </button>
+
+        <button
+          id="desk-next-btn"
+          type="button"
+          class="h-10 min-h-[40px] w-full px-4 rounded-full btn-next-blue font-semibold text-xs leading-none flex items-center justify-center gap-1.5 tactile whitespace-nowrap"
+        >
+          <span id="desk-next-label">Selanjutnya</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 stroke-[2]"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Bottom Edge-to-Edge Navigation Bar (flush bottom/left/right) -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 z-30 p-0">
+      <div class="w-full glass-pill rounded-t-[24px] rounded-b-none border-b-0 border-x-0 px-3 pt-2 pb-2.5 landscape-bottom-bar grid grid-cols-3 gap-1.5">
+        <button
+          id="mob-prev-btn"
+          type="button"
+          class="h-10 px-2 rounded-full btn-prev-soft text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 tactile whitespace-nowrap"
+        >
+          <i data-lucide="chevron-left" class="w-3.5 h-3.5 shrink-0 stroke-[2]"></i>
+          <span>Sebelumnya</span>
+        </button>
+
+        <button
+          id="mob-flag-btn"
+          type="button"
+          class="h-10 px-2 rounded-full ring-1 ring-inset ring-amber-300 bg-amber-50 text-amber-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 tactile whitespace-nowrap"
+        >
+          <i data-lucide="flag" class="w-3.5 h-3.5 shrink-0 stroke-[2]"></i>
+          <span>Ragu</span>
+        </button>
+
+        <button
+          id="mob-next-btn"
+          type="button"
+          class="h-10 px-2 rounded-full btn-next-blue text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 tactile whitespace-nowrap"
+        >
+          <span id="mob-next-label">Selanjutnya</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 stroke-[2]"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: RESULT ==================== -->
+  <section id="view-result" class="hidden min-h-screen flex items-center justify-center px-4 py-8 fade-pop">
+    <div class="w-full max-w-md glass-panel rounded-[28px] p-6 sm:p-8 text-center space-y-5">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full btn-success-grad mx-auto">
+        <i data-lucide="award" class="w-8 h-8 stroke-[1.75]"></i>
+      </div>
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Ujian Selesai</p>
+        <h2 id="result-exam-title" class="text-xl font-bold text-ink mt-1">Matematika</h2>
+        <p class="text-xs text-muted mt-1">Jawaban Anda telah berhasil disimpan ke sistem.</p>
+      </div>
+
+      <div class="ios-card rounded-2xl p-5">
+        <p class="text-xs text-muted font-medium">Skor Akhir</p>
+        <p id="result-score" class="text-5xl font-extrabold text-ink tabular-nums mt-1">0</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-emerald-50 rounded-2xl p-3">
+          <p id="result-correct" class="text-lg font-bold text-emerald-700 tabular-nums">0</p>
+          <p class="text-[11px] font-medium text-emerald-600">Benar</p>
+        </div>
+        <div class="bg-red-50 rounded-2xl p-3">
+          <p id="result-wrong" class="text-lg font-bold text-red-700 tabular-nums">0</p>
+          <p class="text-[11px] font-medium text-red-600">Salah</p>
+        </div>
+        <div class="bg-slate-100 rounded-2xl p-3">
+          <p id="result-empty" class="text-lg font-bold text-ink tabular-nums">0</p>
+          <p class="text-[11px] font-medium text-muted">Belum</p>
+        </div>
+      </div>
+
+      <button
+        id="result-home-btn"
+        type="button"
+        class="w-full py-3.5 rounded-2xl btn-primary-grad font-semibold text-sm tactile"
+      >
+        Kembali ke Beranda
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Mobile Grid 1-50 -->
+  <div id="modal-grid" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 sheet-backdrop">
+    <div id="modal-grid-panel" class="w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 shadow-2xl space-y-3.5 sheet-panel max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="text-base font-bold text-ink">Daftar Soal</h3>
+        <button id="close-grid-btn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-ink flex items-center justify-center tactile">
+          <i data-lucide="x" class="w-4 h-4 stroke-[2]"></i>
+        </button>
+      </div>
+
+      <div id="mob-nav-filter" class="segmented-wrap w-full bg-slate-200/70 p-1 rounded-full justify-between shrink-0">
+        <div id="mob-nav-filter-ind" class="seg-indicator seg-indicator-light"></div>
+        <button type="button" data-nfilter="all" class="mob-nfilter-btn seg-btn flex-1 py-1.5 px-1 rounded-full text-[10.5px] sm:text-[11px] font-semibold text-ink whitespace-nowrap">Semua <span class="nf-count-all tabular-nums opacity-75">50</span></button>
+        <button type="button" data-nfilter="empty" class="mob-nfilter-btn seg-btn flex-1 py-1.5 px-1 rounded-full text-[10.5px] sm:text-[11px] font-semibold text-muted whitespace-nowrap">Belum <span class="nf-count-empty tabular-nums opacity-75">50</span></button>
+        <button type="button" data-nfilter="flagged" class="mob-nfilter-btn seg-btn flex-1 py-1.5 px-1 rounded-full text-[10.5px] sm:text-[11px] font-semibold text-muted whitespace-nowrap">Ragu <span class="nf-count-flagged tabular-nums opacity-75">0</span></button>
+        <button type="button" data-nfilter="answered" class="mob-nfilter-btn seg-btn flex-1 py-1.5 px-1 rounded-full text-[10.5px] sm:text-[11px] font-semibold text-muted whitespace-nowrap">Dijawab <span class="nf-count-answered tabular-nums opacity-75">0</span></button>
+      </div>
+
+      <div id="mobile-nav-grid" class="grid grid-cols-5 gap-2 overflow-y-auto px-1.5 py-1.5 content-start"></div>
+
+      <div class="flex items-center justify-between text-[11px] text-muted pt-2 border-t border-slate-100 shrink-0">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Aktif</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Dijawab</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Ragu</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>Belum</span>
+      </div>
+
+      <button
+        id="mob-submit-btn"
+        type="button"
+        class="w-full py-3.5 rounded-2xl btn-success-grad font-semibold text-sm flex items-center justify-center gap-2 tactile shrink-0"
+      >
+        <i data-lucide="check-circle-2" class="w-4 h-4 stroke-[2]"></i>
+        <span>Selesai</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Image Zoom (True Fullscreen Auto-Fit + Floating Badges) -->
+  <div id="modal-image-zoom" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl overflow-hidden select-none modal-backdrop">
+    <div class="absolute top-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/95 whitespace-nowrap shadow-lg pointer-events-none">
+      <span class="lg:hidden">Cubit untuk perbesar, geser, atau ketuk 2x</span>
+      <span class="hidden lg:inline">Scroll untuk zoom, geser saat diperbesar, atau klik 2x</span>
+    </div>
+    <div id="zoom-stage" class="absolute inset-0 w-screen h-[100dvh] flex items-center justify-center overflow-hidden touch-none cursor-grab active:cursor-grabbing">
+      <div id="zoom-content" class="w-full h-full flex items-center justify-center origin-center will-change-transform"></div>
+    </div>
+    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20">
+      <button
+        id="close-zoom-btn"
+        type="button"
+        class="px-5 py-2.5 rounded-full bg-slate-900/75 hover:bg-slate-900/90 border border-white/20 backdrop-blur-md text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xl tactile"
+      >
+        <i data-lucide="x" class="w-4 h-4 stroke-[2.25]"></i>
+        <span>Tutup</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Login Peserta -->
+  <div id="modal-login" class="hidden fixed inset-0 z-50 bg-sky-950/35 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-[390px] glass-panel rounded-[28px] p-6 space-y-4 modal-card">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-ink tracking-tight">Masuk Peserta</h2>
+          <p class="text-xs text-muted mt-0.5">Silakan masuk menggunakan akun peserta Anda.</p>
+        </div>
+        <button id="close-login-btn" type="button" aria-label="Tutup jendela masuk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-ink flex items-center justify-center shrink-0 tactile">
+          <i data-lucide="x" class="w-4 h-4 stroke-[2]"></i>
+        </button>
+      </div>
+
+      <form id="login-form" class="space-y-3.5" novalidate>
+        <div>
+          <label for="login-name" class="block text-xs font-semibold text-ink mb-1.5">Nama / Nomor Peserta</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <i data-lucide="user" class="w-4 h-4 stroke-[1.75]"></i>
+            </span>
+            <input
+              id="login-name"
+              type="text"
+              placeholder="Masukkan nama atau nomor peserta"
+              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/90 focus:bg-white border border-slate-200/80 text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="login-pass" class="block text-xs font-semibold text-ink mb-1.5">Kata Sandi / Kode Akses</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <i data-lucide="lock" class="w-4 h-4 stroke-[1.75]"></i>
+            </span>
+            <input
+              id="login-pass"
+              type="password"
+              placeholder="Masukkan kata sandi"
+              class="w-full pl-10 pr-11 py-3 rounded-2xl bg-white/90 focus:bg-white border border-slate-200/80 text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 transition"
+            />
+            <button
+              type="button"
+              id="toggle-pass-btn"
+              aria-label="Lihat sandi"
+              class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-ink rounded-full transition"
+            >
+              <i data-lucide="eye" class="w-4 h-4 stroke-[1.75]"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="login-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2 flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 stroke-[1.75]"></i>
+          <span>Silakan isi nama atau kata sandi terlebih dahulu.</span>
+        </p>
+
+        <button
+          id="login-submit-btn"
+          type="submit"
+          class="w-full py-3.5 mt-1 rounded-2xl btn-primary-grad font-semibold text-sm flex items-center justify-center gap-2 tactile"
+        >
+          <span>Masuk</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2]"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Token Ujian -->
+  <div id="modal-token" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm glass-panel rounded-[28px] p-6 space-y-4 modal-card">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-ink">Masukkan Token Ujian</h3>
+          <p id="token-exam-name" class="text-xs font-medium text-blue-600 mt-0.5 truncate">Matematika</p>
+        </div>
+        <button id="close-token-btn" type="button" aria-label="Tutup modal token" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-ink flex items-center justify-center shrink-0 tactile">
+          <i data-lucide="x" class="w-4 h-4 stroke-[2]"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-muted leading-relaxed">Masukkan token dari pengawas untuk melihat tata tertib dan mulai ujian.</p>
+
+      <div class="space-y-2">
+        <input
+          id="token-input"
+          type="text"
+          placeholder="Contoh: MTK-2026"
+          class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm font-semibold text-ink uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+        />
+        <p id="token-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2 flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 stroke-[1.75]"></i>
+          <span>Silakan masukkan token ujian terlebih dahulu.</span>
+        </p>
+      </div>
+
+      <button id="token-start-btn" type="button" class="w-full py-3 rounded-2xl btn-primary-grad text-sm font-semibold flex items-center justify-center gap-2 tactile">
+        <span>Lanjut</span>
+        <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2]"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Tata Tertib Ujian (Wajib Centang Sebelum Timer Berjalan) -->
+  <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-md glass-panel rounded-[28px] p-6 space-y-4 modal-card">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-full btn-warn-grad flex items-center justify-center shrink-0">
+            <i data-lucide="shield-alert" class="w-4 h-4 stroke-[2]"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-ink leading-tight">Tata Tertib Ujian</h3>
+            <p id="rules-exam-name" class="text-xs text-muted truncate">Matematika • 50 Soal</p>
+          </div>
+        </div>
+        <button id="close-rules-btn" type="button" aria-label="Tutup tata tertib" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-ink flex items-center justify-center shrink-0 tactile">
+          <i data-lucide="x" class="w-4 h-4 stroke-[2]"></i>
+        </button>
+      </div>
+
+      <ul class="space-y-2.5 text-xs text-ink leading-relaxed bg-white/90 rounded-2xl p-4 border border-slate-100">
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span>Dilarang keluar atau berpindah tab selama sesi ujian berlangsung.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span>Waktu ujian baru mulai berjalan setelah Anda menekan tombol <strong>Lanjutkan</strong>.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span>Setiap jawaban yang dipilih tersimpan otomatis di perangkat Anda.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+          <span>Periksa kembali seluruh soal sebelum menekan tombol <strong>Kumpulkan</strong>.</span>
+        </li>
+      </ul>
+
+      <button
+        id="rules-checkbox-btn"
+        type="button"
+        role="checkbox"
+        aria-checked="false"
+        class="w-full flex items-center gap-3 text-left bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 cursor-pointer select-none tactile"
+      >
+        <span id="rules-checkbox-box" class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition border bg-white border-slate-300"></span>
+        <span class="text-xs font-medium text-ink leading-snug">Saya mengerti dan menyetujui tata tertib ujian.</span>
+      </button>
+
+      <div class="flex gap-2.5 pt-1">
+        <button id="rules-cancel-btn" type="button" class="flex-1 py-3 rounded-2xl bg-white border border-slate-200 text-ink text-xs font-semibold flex items-center justify-center tactile">
+          Batal
+        </button>
+        <button id="rules-continue-btn" type="button" disabled class="flex-1 py-3 rounded-2xl btn-primary-grad text-xs font-semibold flex items-center justify-center gap-1.5 tactile opacity-40 cursor-not-allowed">
+          <span>Lanjutkan</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 stroke-[2.25]"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi Submit / Keluar (Custom MCMA-Style Checkbox + Vertical Center) -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm glass-panel rounded-[28px] p-6 space-y-4 text-center modal-card">
+      <div id="confirm-icon-wrap" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center btn-success-grad">
+        <i data-lucide="check-circle-2" class="w-6 h-6 stroke-[2]"></i>
+      </div>
+      <div>
+        <h3 id="confirm-title" class="text-base font-bold text-ink">Kumpulkan Ujian?</h3>
+        <p id="confirm-desc" class="text-xs text-muted mt-1 leading-relaxed"></p>
+      </div>
+      <button
+        id="confirm-checkbox-btn"
+        type="button"
+        role="checkbox"
+        aria-checked="false"
+        class="w-full flex items-center gap-3 text-left bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 cursor-pointer select-none tactile"
+      >
+        <span id="confirm-checkbox-box" class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition border bg-white border-slate-300"></span>
+        <span id="confirm-check-label" class="text-xs font-medium text-ink leading-snug">Saya yakin ingin melanjutkan.</span>
+      </button>
+      <div class="flex gap-2.5 pt-1">
+        <button id="confirm-cancel-btn" type="button" class="flex-1 py-3 rounded-2xl bg-white border border-slate-200 text-ink text-xs font-semibold flex items-center justify-center tactile">
+          Batal
+        </button>
+        <button id="confirm-ok-btn" type="button" class="flex-1 py-3 rounded-2xl btn-success-grad text-xs font-semibold flex items-center justify-center tactile">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA & STATE ====================
+    const PYTHAGORAS_SVG = `
+      <svg viewBox="0 0 260 190" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Segitiga siku-siku Pythagoras">
+        <defs>
+          <linearGradient id="triFill" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#EFF6FF" />
+            <stop offset="100%" stop-color="#F5F3FF" />
+          </linearGradient>
+        </defs>
+        <polygon points="48,30 48,148 208,148" fill="url(#triFill)" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" />
+        <polyline points="48,132 64,132 64,148" fill="none" stroke="#7C3AED" stroke-width="2.5" />
+        <text x="26" y="94" fill="#0F172A" font-size="13" font-weight="700" text-anchor="middle">9 cm</text>
+        <text x="128" y="170" fill="#0F172A" font-size="13" font-weight="700" text-anchor="middle">12 cm</text>
+        <text x="142" y="78" fill="#7C3AED" font-size="15" font-weight="800" text-anchor="middle">c = ?</text>
+      </svg>
+    `;
+
+    const TODAY_LATER_START_MS = Date.now() + (1 * 3600 + 25 * 60 + 40) * 1000;
+
+    const EXAMS = [
+      {
+        id: 'tka-simulasi',
+        status: 'active',
+        title: 'Matematika',
+        subtitle: 'Pilihan Ganda, PGK MCMA, PGK Kategori, Isian Singkat, Menjodohkan & Uraian',
+        qCount: 50,
+        durationLabel: '60 Menit',
+        dateTag: 'Hari Ini',
+        timeTag: 'Aktif',
+        scheduleFull: 'Hari ini • Sedang berlangsung',
+        icon: 'calculator',
+        accentBg: 'bg-blue-50 text-blue-600'
+      },
+      {
+        id: 'ipa-kuis',
+        status: 'today_later',
+        title: 'Penalaran Umum & Sains',
+        subtitle: 'Pilihan Ganda, PGK MCMA & PGK Kategori',
+        qCount: 50,
+        durationLabel: '60 Menit',
+        dateTag: 'Hari Ini',
+        timeTag: '10:30',
+        startAtMs: TODAY_LATER_START_MS,
+        scheduleFull: 'Hari ini • Mulai pukul 10:30 WIT',
+        icon: 'atom',
+        accentBg: 'bg-violet-50 text-violet-600'
+      },
+      {
+        id: 'bind-uas',
+        status: 'upcoming',
+        title: 'Literasi Bahasa Indonesia',
+        subtitle: 'Pilihan Ganda, Isian Singkat & Uraian',
+        qCount: 50,
+        durationLabel: '60 Menit',
+        dateTag: 'Besok',
+        timeTag: 'Besok',
+        scheduleFull: 'Besok • Pukul 08:00 WIT',
+        icon: 'book-open',
+        accentBg: 'bg-emerald-50 text-emerald-600'
+      },
+      {
+        id: 'bing-uas',
+        status: 'upcoming',
+        title: 'English Reading Comprehension',
+        subtitle: 'Pilihan Ganda & PGK MCMA',
+        qCount: 50,
+        durationLabel: '60 Menit',
+        dateTag: 'Lusa',
+        timeTag: 'Lusa',
+        scheduleFull: 'Lusa • Pukul 10:00 WIT',
+        icon: 'globe',
+        accentBg: 'bg-amber-50 text-amber-600'
+      },
+      {
+        id: 'ipa-terpadu',
+        status: 'upcoming',
+        title: 'IPA Terpadu',
+        subtitle: 'Pilihan Ganda, PGK MCMA, PGK Kategori & Isian Singkat',
+        qCount: 50,
+        durationLabel: '60 Menit',
+        dateTag: '24 Des',
+        timeTag: '24 Des',
+        scheduleFull: 'Kamis, 24 Des 2026 • Pukul 09:00 WIT',
+        icon: 'flask-conical',
+        accentBg: 'bg-sky-50 text-sky-600'
+      },
+      {
+        id: 'ipa-diagnostik',
+        status: 'completed',
+        title: 'Latihan Diagnostik TKA',
+        subtitle: 'Pilihan Ganda, PGK MCMA & PGK Kategori',
+        qCount: 50,
+        durationLabel: '60 Menit',
+        dateTag: 'Selesai',
+        timeTag: 'Selesai',
+        scheduleFull: 'Selesai dikerjakan • 10 Des 2026',
+        icon: 'check-circle-2',
+        accentBg: 'bg-emerald-50 text-emerald-600'
+      }
+    ];
+
+    const BASE_QUESTIONS = [
+      {
+        type: 'pg',
+        typeLabel: 'Pilihan Ganda',
+        text: 'Hasil dari 24 × 5 − 36 : 4 adalah ...',
+        options: ['108', '111', '129', '132'],
+        answer: 1
+      },
+      {
+        type: 'mcma',
+        typeLabel: 'PGK MCMA',
+        text: 'Pilihlah semua bilangan di bawah ini yang merupakan bilangan prima.',
+        options: ['11', '15', '23', '27'],
+        answer: [0, 2]
+      },
+      {
+        type: 'kategori',
+        typeLabel: 'PGK Kategori',
+        text: 'Tentukan Benar atau Salah untuk setiap pernyataan mengenai sifat segitiga dan persegi berikut:',
+        statements: [
+          { text: 'Jumlah besar ketiga sudut dalam segitiga selalu 180°.', answer: true },
+          { text: 'Semua segitiga memiliki tiga sisi yang sama panjang.', answer: false },
+          { text: 'Sebuah persegi memiliki empat sudut siku-siku (90°).', answer: true }
+        ]
+      },
+      {
+        type: 'isian',
+        typeLabel: 'Isian Singkat',
+        text: 'Sebuah persegi panjang memiliki panjang 14 cm dan lebar 8 cm. Berapakah keliling persegi panjang tersebut (dalam cm)?',
+        placeholder: 'Ketik angka jawaban, mis. 44',
+        accepted: ['44', '44 cm', '44cm']
+      },
+      {
+        type: 'menjodohkan',
+        typeLabel: 'Menjodohkan',
+        text: 'Pasangkan setiap bangun datar di sebelah kiri dengan nilai luasnya yang tepat:',
+        leftItems: [
+          'Persegi bersisi 6 cm',
+          'Segitiga alas 10 cm, tinggi 8 cm',
+          'Persegi panjang 9 cm × 5 cm'
+        ],
+        rightItems: ['40 cm²', '36 cm²', '45 cm²', '30 cm²'],
+        answer: [1, 0, 2]
+      },
+      {
+        type: 'uraian',
+        typeLabel: 'Uraian',
+        text: 'Seorang pedagang membeli 2 lusin buku tulis seharga Rp72.000, lalu menjualnya kembali seharga Rp4.000 per buku. Jelaskan langkah perhitungan untuk menentukan apakah pedagang tersebut untung atau rugi beserta besarannya!',
+        placeholder: 'Tuliskan langkah perhitungan dan kesimpulan Anda di sini...'
+      },
+      {
+        type: 'pg',
+        typeLabel: 'Pilihan Ganda',
+        passage: [
+          'Sebuah sekolah menengah di kawasan timur Indonesia mulai menerapkan sistem panel surya di atap gedung perpustakaan dan laboratorium komputer untuk menghemat biaya listrik bulanan sekaligus menjadi sarana belajar energi terbarukan bagi siswa.',
+          'Pada bulan pertama pengoperasian, panel surya tersebut mampu menghasilkan rata-rata 18 kWh energi listrik setiap hari pada cuaca cerah. Namun ketika musim hujan tiba, produksi rata-rata harian turun menjadi 12 kWh per hari.',
+          'Jika dalam satu bulan terdapat 20 hari cerah dan 10 hari hujan, tim pengelola ingin menghitung total energi surya yang berhasil diproduksi selama satu bulan penuh untuk laporan evaluasi.'
+        ],
+        text: 'Berdasarkan bacaan di atas, berapa total energi listrik (dalam kWh) yang dihasilkan panel surya selama satu bulan tersebut?',
+        options: ['360 kWh', '420 kWh', '480 kWh', '540 kWh'],
+        answer: 2
+      },
+      {
+        type: 'mcma',
+        typeLabel: 'PGK MCMA',
+        passage: [
+          'Panitia bazar sekolah menjual dua jenis paket minuman sehat selama tiga hari berturut-turut: Paket Segar (Rp10.000) dan Paket Energi (Rp15.000). Data penjualan dicatat setiap sore oleh bendahara OSIS.',
+          'Pada hari pertama terjual 20 Paket Segar dan 10 Paket Energi. Hari kedua meningkat menjadi 25 Paket Segar dan 16 Paket Energi. Pada hari ketiga, stok Paket Energi habis setelah terjual 14 paket, sementara Paket Segar terjual 15 paket.',
+          'Seluruh keuntungan bersih sebesar 30% dari total pendapatan kotor akan disumbangkan untuk penambahan koleksi buku bacaan di pojok literasi kelas.'
+        ],
+        text: 'Berdasarkan laporan penjualan bazar di atas, centanglah semua kesimpulan yang tepat.',
+        options: [
+          'Total Paket Segar yang terjual selama 3 hari adalah 60 paket',
+          'Total Paket Energi yang terjual selama 3 hari adalah 40 paket',
+          'Pendapatan kotor seluruh penjualan adalah Rp1.200.000',
+          'Dana yang disumbangkan untuk pojok literasi adalah Rp300.000'
+        ],
+        answer: [0, 1, 2]
+      },
+      {
+        type: 'kategori',
+        typeLabel: 'PGK Kategori',
+        passage: [
+          'Perpustakaan daerah mencatat program "Satu Pekan Satu Buku" yang diikuti oleh 120 siswa SMP sepanjang semester ganjil. Setiap siswa diwajibkan meminjam minimal satu buku fiksi atau nonfiksi setiap minggu dan menuliskan ringkasan singkat di kartu baca.',
+          'Dari laporan petugas perpustakaan, pada bulan pertama rata-rata peminjaman mencapai 105 buku per minggu. Memasuki bulan kedua setelah ditambahkan koleksi buku sains populer dan komik sejarah, rata-rata peminjaman meningkat menjadi 135 buku per minggu.',
+          'Kepala perpustakaan juga menetapkan aturan baru bahwa keterlambatan pengembalian buku tidak dikenai denda uang, melainkan diganti dengan tugas membantu merapikan rak buku selama 15 menit sepulang sekolah.'
+        ],
+        text: 'Berdasarkan bacaan di atas, tentukan Benar atau Salah untuk setiap pernyataan panjang berikut:',
+        statements: [
+          {
+            text: 'Program "Satu Pekan Satu Buku" mengalami peningkatan rata-rata peminjaman sebesar 30 buku per minggu pada bulan kedua setelah penambahan koleksi baru.',
+            answer: true
+          },
+          {
+            text: 'Siswa yang terlambat mengembalikan buku wajib membayar denda uang tunai kepada petugas perpustakaan sebelum diperbolehkan meminjam buku berikutnya.',
+            answer: false
+          },
+          {
+            text: 'Seluruh peserta program diwajibkan membuat ringkasan singkat pada kartu baca setelah meminjam buku fiksi maupun nonfiksi.',
+            answer: true
+          }
+        ]
+      },
+      {
+        type: 'pg',
+        typeLabel: 'Pilihan Ganda',
+        imageSvg: PYTHAGORAS_SVG,
+        text: 'Perhatikan gambar segitiga siku-siku di atas. Berdasarkan teorema Pythagoras, panjang sisi miring c adalah ...',
+        options: ['13 cm', '15 cm', '18 cm', '21 cm'],
+        answer: 1
+      }
+    ];
+
+    const QUESTIONS = Array.from({ length: 50 }, (_, idx) => {
+      const tpl = BASE_QUESTIONS[idx % BASE_QUESTIONS.length];
+      return { ...tpl, number: idx + 1 };
+    });
+
+    function createEmptyAnswers() {
+      return QUESTIONS.map((q) => {
+        if (q.type === 'mcma') return [];
+        if (q.type === 'kategori') return Array(q.statements.length).fill(null);
+        if (q.type === 'menjodohkan') return Array(q.leftItems.length).fill(null);
+        if (q.type === 'isian' || q.type === 'uraian') return '';
+        return null;
+      });
+    }
+
+    const state = {
+      userName: 'Peserta Ujian',
+      fontSize: 'medium',
+      navFilter: 'all',
+      activeMatchLeft: null,
+      activeMatchRight: null,
+      currentExam: EXAMS[0],
+      pendingExam: null,
+      homeSegment: 'today',
+      deskNavOpen: true,
+      expandedExamId: null,
+      homeCountdownId: null,
+      rulesChecked: false,
+      completedExams: ['ipa-diagnostik'],
+      currentQ: 0,
+      answers: createEmptyAnswers(),
+      flagged: Array(QUESTIONS.length).fill(false),
+      secondsLeft: 60 * 60,
+      timerId: null,
+      confirmAction: null,
+      confirmChecked: false,
+      zoomScale: 1,
+      zoomX: 0,
+      zoomY: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // ==================== BODY SCROLL LOCK ====================
+    const MODAL_IDS = ['modal-login', 'modal-grid', 'modal-image-zoom', 'modal-token', 'modal-rules', 'modal-confirm'];
+
+    function updateBodyScrollLock() {
+      const anyOpen = MODAL_IDS.some((id) => !$(id).classList.contains('hidden'));
+      document.documentElement.style.overflow = anyOpen ? 'hidden' : '';
+      document.body.style.overflow = anyOpen ? 'hidden' : '';
+    }
+
+    const prefersReducedMotion = () =>
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const modalCloseTimers = {};
+
+    function openModal(id) {
+      const el = $(id);
+      if (modalCloseTimers[id]) {
+        clearTimeout(modalCloseTimers[id]);
+        modalCloseTimers[id] = null;
+      }
+      el.classList.remove('hidden');
+      updateBodyScrollLock();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => el.classList.add('is-open'));
+      });
+    }
+
+    function closeModal(id) {
+      const el = $(id);
+      if (el.classList.contains('hidden')) return;
+      el.classList.remove('is-open');
+      if (modalCloseTimers[id]) clearTimeout(modalCloseTimers[id]);
+      const delay = prefersReducedMotion() ? 120 : (id === 'modal-grid' ? 190 : 170);
+      modalCloseTimers[id] = setTimeout(() => {
+        el.classList.add('hidden');
+        updateBodyScrollLock();
+        modalCloseTimers[id] = null;
+      }, delay);
+    }
+
+    ['modal-login', 'modal-grid', 'modal-token', 'modal-rules', 'modal-confirm'].forEach((mId) => {
+      $(mId).addEventListener('click', (e) => {
+        if (e.target === $(mId)) closeModal(mId);
+      });
+    });
+
+    function morphButton(btn, successText, onDone) {
+      if (!btn || btn.dataset.morphing === '1') return;
+      if (prefersReducedMotion()) {
+        onDone();
+        return;
+      }
+      btn.dataset.morphing = '1';
+      const origHtml = btn.innerHTML;
+      const origDisabled = btn.disabled;
+      btn.disabled = true;
+
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin stroke-[2.25]"></i>';
+      lucide.createIcons({ nodes: [btn] });
+
+      setTimeout(() => {
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i><span>${successText}</span>`;
+        lucide.createIcons({ nodes: [btn] });
+        setTimeout(() => {
+          onDone();
+          setTimeout(() => {
+            if (btn.dataset.morphing === '1') {
+              btn.innerHTML = origHtml;
+              btn.disabled = origDisabled;
+              delete btn.dataset.morphing;
+              lucide.createIcons({ nodes: [btn] });
+            }
+          }, 420);
+        }, 220);
+      }, 300);
+    }
+
+    function animateRollingNumber(el, targetVal, duration = 650) {
+      if (!el) return;
+      if (prefersReducedMotion()) {
+        el.textContent = targetVal;
+        return;
+      }
+      const startTime = performance.now();
+      const step = (now) => {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * targetVal);
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = targetVal;
+      };
+      requestAnimationFrame(step);
+    }
+
+
+
+    // ==================== FLUID SLIDER HELPER ====================
+    function moveSlider(indicatorId, activeBtn) {
+      const ind = $(indicatorId);
+      if (!ind || !activeBtn || activeBtn.offsetWidth === 0) return;
+      ind.style.width = `${activeBtn.offsetWidth}px`;
+      ind.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    }
+
+    function syncAllSliders() {
+      const activeSeg = document.querySelector(`.home-seg-btn[data-seg="${state.homeSegment}"]`);
+      if (activeSeg) moveSlider('home-seg-indicator', activeSeg);
+
+      const activeDeskNF = document.querySelector(`.desk-nfilter-btn[data-nfilter="${state.navFilter}"]`);
+      if (activeDeskNF) moveSlider('desk-nav-filter-ind', activeDeskNF);
+
+      const activeMobNF = document.querySelector(`.mob-nfilter-btn[data-nfilter="${state.navFilter}"]`);
+      if (activeMobNF) moveSlider('mob-nav-filter-ind', activeMobNF);
+    }
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(syncAllSliders);
+    });
+
+    // ==================== HELPERS ====================
+    function getInitials(name) {
+      const parts = (name || 'PS').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function isQuestionAnswered(idx) {
+      const q = QUESTIONS[idx];
+      const ans = state.answers[idx];
+      if (q.type === 'mcma') return Array.isArray(ans) && ans.length > 0;
+      if (q.type === 'kategori' || q.type === 'menjodohkan') {
+        return Array.isArray(ans) && ans.every((v) => v !== null);
+      }
+      if (q.type === 'isian' || q.type === 'uraian') {
+        return typeof ans === 'string' && ans.trim().length > 0;
+      }
+      return ans !== null;
+    }
+
+    function showView(viewId) {
+      ['view-login', 'view-home', 'view-exam', 'view-result'].forEach((id) => {
+        $(id).classList.toggle('hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      lucide.createIcons();
+      requestAnimationFrame(() => {
+        syncAllSliders();
+        setTimeout(syncAllSliders, 60);
+      });
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // ==================== LOGIN LOGIC ====================
+    function openLoginModal() {
+      $('login-error').classList.add('hidden');
+      openModal('modal-login');
+      setTimeout(() => { $('login-name').focus(); }, 180);
+    }
+
+    $('open-login-btn').addEventListener('click', openLoginModal);
+    $('close-login-btn').addEventListener('click', () => closeModal('modal-login'));
+
+    $('toggle-pass-btn').addEventListener('click', () => {
+      const inp = $('login-pass');
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      $('toggle-pass-btn').innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}" class="w-4 h-4 stroke-[1.75]"></i>`;
+      lucide.createIcons();
+    });
+
+    $('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameVal = $('login-name').value.trim();
+      const passVal = $('login-pass').value.trim();
+
+      if (!nameVal && !passVal) {
+        $('login-error').classList.remove('hidden');
+        return;
+      }
+
+      $('login-error').classList.add('hidden');
+      state.userName = nameVal || 'Peserta Simulasi';
+      try { localStorage.setItem('ujianku_user', state.userName); } catch (_) {}
+
+      const initials = getInitials(state.userName);
+      $('profile-initials').textContent = initials;
+      $('header-avatar-initials').textContent = initials;
+      $('drawer-avatar-initials').textContent = initials;
+      $('profile-name').textContent = state.userName;
+      $('info-student-name').textContent = state.userName;
+      $('header-student-name').textContent = state.userName;
+
+      morphButton($('login-submit-btn'), 'Berhasil', () => {
+        closeModal('modal-login');
+        renderHome();
+        showView('view-home');
+      });
+    });
+
+    // ==================== HOME LOGIC (CENTERED PROFILE + ACCORDION EXAM CARDS) ====================
+    function formatCountdown(msLeft) {
+      const total = Math.max(0, Math.floor(msLeft / 1000));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateHomeCountdowns() {
+      EXAMS.forEach((ex) => {
+        if (ex.status !== 'today_later' || !ex.startAtMs) return;
+        const el = document.querySelector(`[data-countdown-for="${ex.id}"]`);
+        if (el) {
+          const left = ex.startAtMs - Date.now();
+          el.textContent = left > 0 ? `Mulai dalam ${formatCountdown(left)}` : 'Siap dimulai sekarang';
+        }
+      });
+    }
+
+    function toggleExamExpand(examId) {
+      const isClosing = state.expandedExamId === examId;
+      state.expandedExamId = isClosing ? null : examId;
+      document.querySelectorAll('.exam-expand-wrap[data-expand-for]').forEach((wrap) => {
+        wrap.classList.toggle('is-open', wrap.dataset.expandFor === state.expandedExamId);
+      });
+      document.querySelectorAll('.exam-chevron[data-chevron-for]').forEach((chev) => {
+        chev.style.transform = chev.dataset.chevronFor === state.expandedExamId ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+    }
+
+    function getExamBucket(ex) {
+      if (state.completedExams.includes(ex.id) || ex.status === 'completed') return 'completed';
+      if (ex.status === 'upcoming') return 'upcoming';
+      return 'today';
+    }
+
+    function renderHome() {
+      const container = $('exam-list-container');
+      const filtered = EXAMS.filter((ex) => getExamBucket(ex) === state.homeSegment);
+      $('home-exam-count').textContent = `${filtered.length} ujian`;
+
+      if (filtered.length === 0) {
+        const emptyLabel = state.homeSegment === 'today'
+          ? 'Belum ada ujian untuk hari ini.'
+          : state.homeSegment === 'upcoming'
+            ? 'Belum ada ujian yang dijadwalkan.'
+            : 'Belum ada ujian yang selesai.';
+        container.innerHTML = `
+          <div class="ios-card rounded-[22px] p-7 text-center">
+            <p class="text-xs font-medium text-muted">${emptyLabel}</p>
+          </div>`;
+        requestAnimationFrame(syncAllSliders);
+        return;
+      }
+
+      container.innerHTML = filtered.map((ex) => {
+        const isDone = state.completedExams.includes(ex.id) || ex.status === 'completed';
+        const isTodayLater = !isDone && ex.status === 'today_later';
+        const isUpcoming = !isDone && ex.status === 'upcoming';
+        const isActive = !isDone && !isTodayLater && !isUpcoming;
+        const isExpanded = state.expandedExamId === ex.id;
+
+        let statusPill = '';
+        if (isDone) {
+          statusPill = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-bold shrink-0">Selesai</span>`;
+        } else if (isTodayLater) {
+          statusPill = `<span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200/70 text-[11px] font-bold tabular-nums shrink-0">${ex.timeTag}</span>`;
+        } else if (isUpcoming) {
+          statusPill = `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold shrink-0">${ex.timeTag}</span>`;
+        } else {
+          statusPill = `<span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 text-[11px] font-bold shrink-0">Aktif</span>`;
+        }
+
+        const iconBg = isDone ? 'bg-emerald-50 text-emerald-600' : ex.accentBg;
+        const iconName = isDone ? 'check-circle-2' : ex.icon;
+
+        let expandedAction = '';
+        if (isActive) {
+          expandedAction = `
+            <button
+              type="button"
+              data-start-exam="${ex.id}"
+              class="start-exam-trigger w-full py-2.5 rounded-xl btn-primary-grad text-xs font-bold flex items-center justify-center gap-1.5 tactile"
+            >
+              <span>Mulai Ujian</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 stroke-[2.25]"></i>
+            </button>
+          `;
+        } else if (isTodayLater) {
+          expandedAction = `
+            <div class="w-full py-2.5 px-3 rounded-xl bg-violet-50/80 border border-violet-100 text-violet-700 text-xs font-semibold flex items-center justify-center gap-2 tabular-nums">
+              <i data-lucide="hourglass" class="w-3.5 h-3.5 stroke-[2]"></i>
+              <span data-countdown-for="${ex.id}">Mulai dalam ${formatCountdown(ex.startAtMs - Date.now())}</span>
+            </div>
+          `;
+        } else if (isUpcoming) {
+          expandedAction = `
+            <div class="w-full py-2.5 px-3 rounded-xl bg-slate-100/90 text-slate-600 text-xs font-medium flex items-center justify-center gap-1.5">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 stroke-[2]"></i>
+              <span>Belum dimulai (${ex.scheduleFull})</span>
+            </div>
+          `;
+        } else {
+          expandedAction = `
+            <div class="w-full py-2.5 px-3 rounded-xl bg-emerald-50/90 border border-emerald-100 text-emerald-700 text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5 stroke-[2]"></i>
+              <span>Sudah selesai dikerjakan</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="exam-item-card ios-card rounded-[22px] overflow-hidden transition hover:border-blue-200">
+            <button
+              type="button"
+              data-toggle-exam="${ex.id}"
+              class="w-full text-left px-3.5 sm:px-4 py-3.5 tactile block"
+            >
+              <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <div class="w-11 h-11 rounded-2xl ${iconBg} flex items-center justify-center shrink-0">
+                    <i data-lucide="${iconName}" class="w-5 h-5 stroke-[1.85]"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[14px] sm:text-[15px] font-bold text-ink leading-snug truncate">${ex.title}</p>
+                    <div class="mt-1.5 flex items-center gap-1.5 flex-nowrap">
+                      <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10.5px] sm:text-[11px] font-semibold tabular-nums whitespace-nowrap shrink-0">
+                        <i data-lucide="file-text" class="w-3 h-3 shrink-0 stroke-[2]"></i>
+                        <span>${ex.qCount} Soal</span>
+                      </span>
+                      <span class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10.5px] sm:text-[11px] font-semibold tabular-nums whitespace-nowrap shrink-0">
+                        <i data-lucide="clock" class="w-3 h-3 shrink-0 stroke-[2]"></i>
+                        <span>${ex.durationLabel}</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${statusPill}
+                  <i data-lucide="chevron-down" data-chevron-for="${ex.id}" class="exam-chevron w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 stroke-[2]" style="transform: ${isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'}"></i>
+                </div>
+              </div>
+            </button>
+
+            <!-- Accordion Expand Area -->
+            <div class="exam-expand-wrap ${isExpanded ? 'is-open' : ''}" data-expand-for="${ex.id}">
+              <div class="exam-expand-inner">
+                <div class="px-3.5 sm:px-4 pb-3.5 pt-0.5 space-y-2.5">
+                  <div class="rounded-xl bg-slate-50/90 border border-slate-100 p-3 space-y-1.5 text-xs leading-relaxed">
+                    <p class="text-muted"><strong class="text-ink font-semibold">Jenis soal:</strong> ${ex.subtitle}</p>
+                    <p class="text-muted"><strong class="text-ink font-semibold">Jadwal:</strong> ${ex.scheduleFull}</p>
+                  </div>
+                  ${expandedAction}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-exam]').forEach((btn) => {
+        btn.addEventListener('click', () => toggleExamExpand(btn.dataset.toggleExam));
+      });
+
+      container.querySelectorAll('.start-exam-trigger').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const exam = EXAMS.find((ex) => ex.id === btn.dataset.startExam);
+          if (exam) openTokenModal(exam);
+        });
+      });
+
+      if (state.homeCountdownId) clearInterval(state.homeCountdownId);
+      updateHomeCountdowns();
+      state.homeCountdownId = setInterval(updateHomeCountdowns, 1000);
+
+      if (!prefersReducedMotion()) {
+        container.querySelectorAll('.exam-item-card').forEach((el, idx) => {
+          el.animate(
+            [
+              { opacity: 0, transform: 'translateY(10px)' },
+              { opacity: 1, transform: 'translateY(0)' }
+            ],
+            { duration: 240, delay: idx * 35, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }
+          );
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.home-seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.homeSegment = btn.dataset.seg;
+        state.expandedExamId = null;
+        document.querySelectorAll('.home-seg-btn').forEach((b) => {
+          const active = b.dataset.seg === state.homeSegment;
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('text-muted', !active);
+        });
+        moveSlider('home-seg-indicator', btn);
+        renderHome();
+      });
+    });
+
+    $('logout-btn').addEventListener('click', () => showView('view-login'));
+
+    // ==================== TOKEN -> RULES -> START EXAM FLOW ====================
+    function openTokenModal(exam) {
+      state.pendingExam = exam;
+      $('token-exam-name').textContent = exam.title;
+      $('token-input').value = '';
+      $('token-error').classList.add('hidden');
+      openModal('modal-token');
+      setTimeout(() => { $('token-input').focus(); }, 180);
+    }
+
+    function setRulesCheck(checked) {
+      state.rulesChecked = checked;
+      const btn = $('rules-checkbox-btn');
+      const box = $('rules-checkbox-box');
+      const contBtn = $('rules-continue-btn');
+
+      btn.setAttribute('aria-checked', String(checked));
+      if (checked) {
+        btn.classList.add('border-violet-400', 'bg-violet-50/70');
+        btn.classList.remove('border-slate-200/80', 'bg-slate-50/90');
+        box.className = 'w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition border btn-primary-grad border-transparent';
+        box.innerHTML = '<i data-lucide="check" class="w-4 h-4 stroke-[2.75]"></i>';
+        contBtn.disabled = false;
+        contBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+      } else {
+        btn.classList.remove('border-violet-400', 'bg-violet-50/70');
+        btn.classList.add('border-slate-200/80', 'bg-slate-50/90');
+        box.className = 'w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition border bg-white border-slate-300';
+        box.innerHTML = '';
+        contBtn.disabled = true;
+        contBtn.classList.add('opacity-40', 'cursor-not-allowed');
+      }
+      lucide.createIcons({ nodes: [box] });
+    }
+
+    function openRulesModal(exam) {
+      $('rules-exam-name').textContent = `${exam.title} • ${QUESTIONS.length} Soal`;
+      setRulesCheck(false);
+      openModal('modal-rules');
+    }
+
+    $('close-token-btn').addEventListener('click', () => closeModal('modal-token'));
+    $('token-input').addEventListener('input', () => {
+      $('token-error').classList.add('hidden');
+    });
+    $('token-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('token-start-btn').click();
+      }
+    });
+    $('token-start-btn').addEventListener('click', () => {
+      const tokenVal = $('token-input').value.trim();
+      if (!tokenVal) {
+        $('token-error').classList.remove('hidden');
+        $('token-input').focus();
+        return;
+      }
+      $('token-error').classList.add('hidden');
+      const exam = state.pendingExam || EXAMS[0];
+      closeModal('modal-token');
+      setTimeout(() => openRulesModal(exam), 160);
+    });
+
+    $('close-rules-btn').addEventListener('click', () => closeModal('modal-rules'));
+    $('rules-cancel-btn').addEventListener('click', () => closeModal('modal-rules'));
+    $('rules-checkbox-btn').addEventListener('click', () => setRulesCheck(!state.rulesChecked));
+    $('rules-continue-btn').addEventListener('click', () => {
+      if (!state.rulesChecked) return;
+      const exam = state.pendingExam || EXAMS[0];
+      closeModal('modal-rules');
+      startExam(exam);
+    });
+
+    // ==================== EXAM ENGINE ====================
+    function startExam(exam) {
+      if (state.timerId) clearInterval(state.timerId);
+      state.currentExam = exam;
+      state.currentQ = 0;
+      state.navFilter = 'all';
+      state.activeMatchLeft = null; state.activeMatchRight = null;
+      state.answers = createEmptyAnswers();
+      state.flagged = Array(QUESTIONS.length).fill(false);
+      state.secondsLeft = 60 * 60;
+
+      const initials = getInitials(state.userName);
+      $('header-avatar-initials').textContent = initials;
+      $('drawer-avatar-initials').textContent = initials;
+      $('info-student-name').textContent = state.userName;
+      $('header-student-name').textContent = state.userName;
+      $('info-exam-title').textContent = exam.title;
+      $('info-exam-qcount').textContent = `${QUESTIONS.length} Soal`;
+      $('info-exam-duration').textContent = exam.durationLabel || '60 Menit';
+      setExamInfoOpen(false);
+      updateFontBtnUI();
+      updateTimerUI();
+
+      state.timerId = setInterval(() => {
+        state.secondsLeft = Math.max(0, state.secondsLeft - 1);
+        updateTimerUI();
+        if (state.secondsLeft === 0) {
+          clearInterval(state.timerId);
+          finishExam();
+        }
+      }, 1000);
+
+      showView('view-exam');
+      applyDesktopNavState();
+      updateFontBtnUI();
+      renderQuestion('fade');
+      requestAnimationFrame(() => {
+        renderNavGrids();
+        syncAllSliders();
+      });
+    }
+
+    function updateTimerUI() {
+      $('exam-timer-text').textContent = formatTime(state.secondsLeft);
+      const pill = $('exam-timer-pill');
+      if (state.secondsLeft <= 60) {
+        pill.className = 'h-8 px-2.5 sm:px-3 rounded-full btn-danger-grad text-xs font-bold tabular-nums flex items-center gap-1 transition';
+      } else if (state.secondsLeft <= 300) {
+        pill.className = 'h-8 px-2.5 sm:px-3 rounded-full btn-warn-grad text-xs font-bold tabular-nums flex items-center gap-1 transition';
+      } else {
+        pill.className = 'h-8 px-2.5 sm:px-3 rounded-full bg-slate-100 text-ink text-xs font-bold tabular-nums flex items-center gap-1 transition';
+      }
+    }
+
+    let nameMarqueeTimers = [];
+    let nameMarqueeActive = false;
+
+    function stopNameMarquee() {
+      nameMarqueeActive = false;
+      nameMarqueeTimers.forEach((t) => clearTimeout(t));
+      nameMarqueeTimers = [];
+      const nameEl = $('info-student-name');
+      if (nameEl) {
+        nameEl.style.transition = 'none';
+        nameEl.style.transform = 'translateX(0)';
+      }
+    }
+
+    function startNameMarquee() {
+      stopNameMarquee();
+      const wrapEl = $('info-student-name-wrap');
+      const nameEl = $('info-student-name');
+      if (!wrapEl || !nameEl) return;
+
+      const overflow = nameEl.scrollWidth - (wrapEl.clientWidth - 12);
+      if (overflow <= 2) return;
+
+      nameMarqueeActive = true;
+      const scrollMs = Math.max(1800, Math.round(overflow * 30));
+      const returnMs = 900;
+
+      const runCycle = () => {
+        if (!nameMarqueeActive) return;
+        nameEl.style.transition = 'none';
+        nameEl.style.transform = 'translateX(0)';
+
+        const t1 = setTimeout(() => {
+          if (!nameMarqueeActive) return;
+          nameEl.style.transition = `transform ${scrollMs}ms linear`;
+          nameEl.style.transform = `translateX(-${overflow}px)`;
+
+          const t2 = setTimeout(() => {
+            if (!nameMarqueeActive) return;
+            nameEl.style.transition = `transform ${returnMs}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+            nameEl.style.transform = 'translateX(0)';
+
+            const t3 = setTimeout(() => {
+              if (nameMarqueeActive) runCycle();
+            }, returnMs + 300);
+            nameMarqueeTimers.push(t3);
+          }, scrollMs + 1500);
+          nameMarqueeTimers.push(t2);
+        }, 2500);
+        nameMarqueeTimers.push(t1);
+      };
+
+      runCycle();
+    }
+
+    function setExamInfoOpen(open) {
+      const wrap = $('exam-info-popover');
+      const btn = $('open-exam-info-btn');
+      const chev = $('header-chevron-icon');
+      wrap.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
+      if (open) {
+        setTimeout(() => {
+          if ($('exam-info-popover').classList.contains('is-open')) startNameMarquee();
+        }, 320);
+      } else {
+        stopNameMarquee();
+      }
+    }
+
+    $('open-exam-info-btn').addEventListener('click', () => {
+      const isOpen = $('exam-info-popover').classList.contains('is-open');
+      setExamInfoOpen(!isOpen);
+    });
+    $('close-exam-info-btn').addEventListener('click', () => {
+      setExamInfoOpen(false);
+    });
+    const closeDeskInfoBtn = $('close-exam-info-desk-btn');
+    if (closeDeskInfoBtn) {
+      closeDeskInfoBtn.addEventListener('click', () => setExamInfoOpen(false));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('exam-info-popover').classList.contains('is-open')) {
+        setExamInfoOpen(false);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const headerCard = $('exam-header-card');
+      if (headerCard && !headerCard.contains(e.target) && $('exam-info-popover').classList.contains('is-open')) {
+        setExamInfoOpen(false);
+      }
+    });
+
+    const FONT_CLASSES = {
+      small: { q: 'text-[14px]', opt: 'text-[14px]', pass: 'text-[14px]' },
+      medium: { q: 'text-[16px]', opt: 'text-[16px]', pass: 'text-[16px]' },
+      large: { q: 'text-[18px]', opt: 'text-[18px]', pass: 'text-[18px]' }
+    };
+    const FONT_CYCLE = ['medium', 'large', 'small'];
+    const FONT_BTN_STYLES = {
+      small: { sizeClass: 'text-[10px]', label: 'Kecil' },
+      medium: { sizeClass: 'text-[12px]', label: 'Sedang' },
+      large: { sizeClass: 'text-[14px]', label: 'Besar' }
+    };
+
+    function updateFontBtnUI() {
+      const btn = $('open-font-btn');
+      if (btn) {
+        const cfg = FONT_BTN_STYLES[state.fontSize] || FONT_BTN_STYLES.medium;
+        btn.classList.remove('text-[10px]', 'text-[12px]', 'text-[14px]');
+        btn.classList.add(cfg.sizeClass);
+        btn.title = `Ukuran Teks: ${cfg.label} (Ketuk untuk ubah)`;
+      }
+      document.querySelectorAll('.desk-font-btn').forEach((b) => {
+        const isActive = b.dataset.deskFsize === state.fontSize;
+        b.classList.toggle('bg-blue-600', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('shadow-xs', isActive);
+        b.classList.toggle('text-muted', !isActive);
+        b.classList.toggle('hover:text-ink', !isActive);
+        b.setAttribute('aria-pressed', String(isActive));
+      });
+    }
+
+    $('open-font-btn').addEventListener('click', () => {
+      setExamInfoOpen(false);
+      const nextIdx = (FONT_CYCLE.indexOf(state.fontSize) + 1) % FONT_CYCLE.length;
+      state.fontSize = FONT_CYCLE[nextIdx];
+      updateFontBtnUI();
+      renderQuestion(false);
+    });
+
+    document.querySelectorAll('.desk-font-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.fontSize = btn.dataset.deskFsize;
+        updateFontBtnUI();
+        renderQuestion(false);
+      });
+    });
+
+    function updateExamProgressBar() {
+      const answeredCount = QUESTIONS.filter((_, i) => isQuestionAnswered(i)).length;
+      const pct = (answeredCount / QUESTIONS.length) * 100;
+      $('exam-progress-bar').style.width = `${pct}%`;
+    }
+
+    function updateStatusBadge(idx) {
+      updateExamProgressBar();
+      const isFlagged = state.flagged[idx];
+      const answered = isQuestionAnswered(idx);
+      const statusBadge = $('q-status-badge');
+      if (isFlagged) {
+        statusBadge.textContent = 'Ragu-ragu';
+        statusBadge.className = 'px-2.5 sm:px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold whitespace-nowrap truncate';
+      } else if (answered) {
+        statusBadge.textContent = 'Sudah Dijawab';
+        statusBadge.className = 'px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold whitespace-nowrap truncate';
+      } else {
+        statusBadge.textContent = 'Belum Dijawab';
+        statusBadge.className = 'px-2.5 sm:px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold whitespace-nowrap truncate';
+      }
+    }
+
+    const SLIDE_IN_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const SLIDE_OUT_EASING = 'cubic-bezier(0.4, 0, 0.6, 1)';
+    const SLIDE_IN_MS = 190;
+    const SLIDE_OUT_MS = 140;
+
+    function spawnExitClone(direction) {
+      const stage = $('question-stage');
+      const card = $('question-card-container');
+      if (!stage || !card || (direction !== 'next' && direction !== 'prev') || prefersReducedMotion()) return;
+
+      stage.querySelectorAll('.exit-clone').forEach((el) => el.remove());
+
+      const clone = card.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+      clone.classList.remove('relative', 'z-10', 'fade-pop');
+      clone.style.position = 'absolute';
+      clone.style.top = '0';
+      clone.style.left = '0';
+      clone.style.right = '0';
+      clone.style.zIndex = '0';
+      clone.style.pointerEvents = 'none';
+      clone.classList.add('exit-clone');
+      stage.appendChild(clone);
+
+      const exitX = direction === 'next' ? '-26px' : '26px';
+      const anim = clone.animate(
+        [
+          { opacity: 1, transform: 'translateX(0)' },
+          { opacity: 0, transform: `translateX(${exitX})` }
+        ],
+        { duration: SLIDE_OUT_MS, easing: SLIDE_OUT_EASING, fill: 'forwards' }
+      );
+      const cleanup = () => { if (clone.parentNode) clone.remove(); };
+      anim.onfinish = cleanup;
+      setTimeout(cleanup, SLIDE_OUT_MS + 60);
+    }
+
+    function renderQuestion(slideMode = false) {
+      const idx = state.currentQ;
+      const q = QUESTIONS[idx];
+      const selected = state.answers[idx];
+      const isFlagged = state.flagged[idx];
+      const fs = FONT_CLASSES[state.fontSize];
+
+      if (slideMode === 'next' || slideMode === 'prev') {
+        const scrollBody = $('exam-scroll-body');
+        if (window.innerWidth >= 1024 && scrollBody && scrollBody.scrollTop > 16) {
+          scrollBody.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        } else if (window.scrollY > 20) {
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        }
+      }
+
+      const card = $('question-card-container');
+      if (slideMode === 'next' || slideMode === 'prev' || slideMode === 'fade') {
+        card.getAnimations().forEach((a) => a.cancel());
+        if (prefersReducedMotion()) {
+          card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: 'none' });
+        } else if (slideMode === 'next' || slideMode === 'prev') {
+          const enterX = slideMode === 'next' ? '24px' : '-24px';
+          card.animate(
+            [
+              { opacity: 0, transform: `translateX(${enterX})` },
+              { opacity: 1, transform: 'translateX(0)' }
+            ],
+            { duration: SLIDE_IN_MS, easing: SLIDE_IN_EASING, fill: 'none' }
+          );
+        } else {
+          card.animate(
+            [
+              { opacity: 0, transform: 'translateY(6px)' },
+              { opacity: 1, transform: 'translateY(0)' }
+            ],
+            { duration: 200, easing: SLIDE_IN_EASING, fill: 'none' }
+          );
+        }
+      }
+
+      $('exam-q-counter').textContent = idx + 1;
+      if ($('q-number-center')) $('q-number-center').textContent = `Soal ${idx + 1}`;
+      updateExamProgressBar();
+
+      const typeBadge = $('q-type-badge');
+      typeBadge.textContent = q.typeLabel;
+      typeBadge.className = 'px-2.5 sm:px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 truncate';
+
+      updateStatusBadge(idx);
+
+      const passWrap = $('q-passage-wrap');
+      if (q.passage && q.passage.length) {
+        passWrap.classList.remove('hidden');
+        $('q-passage-body').innerHTML = q.passage.map((p) => `<p class="${fs.pass}">${p}</p>`).join('');
+      } else {
+        passWrap.classList.add('hidden');
+      }
+
+      // Optional Image (e.g., Pythagoras Triangle)
+      const imgWrap = $('q-image-wrap');
+      if (q.imageSvg) {
+        imgWrap.classList.remove('hidden');
+        $('q-image-svg').innerHTML = q.imageSvg;
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+
+      $('q-text').textContent = q.text;
+      $('q-text').className = `text-ink ${fs.q} leading-relaxed font-medium mb-4`;
+
+      const hintEl = $('q-format-hint');
+      if (q.type === 'mcma') {
+        hintEl.className = 'text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 mb-3.5 flex items-center gap-2';
+        hintEl.innerHTML = '<i data-lucide="check-square" class="w-4 h-4 shrink-0 stroke-[1.75]"></i><span>Pilih semua jawaban yang benar (bisa lebih dari satu).</span>';
+      } else if (q.type === 'kategori') {
+        hintEl.className = 'text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 mb-3.5 flex items-center gap-2';
+        hintEl.innerHTML = '<i data-lucide="list-checks" class="w-4 h-4 shrink-0 stroke-[1.75]"></i><span>Tentukan Benar atau Salah untuk setiap pernyataan.</span>';
+      } else if (q.type === 'menjodohkan') {
+        hintEl.className = 'text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 mb-3.5 flex items-center gap-2';
+        hintEl.innerHTML = '<i data-lucide="link-2" class="w-4 h-4 shrink-0 stroke-[1.75]"></i><span class="lg:hidden">Ketuk satu pernyataan di atas, lalu ketuk pasangannya di bawah.</span><span class="hidden lg:inline">Klik pernyataan di kiri lalu pasangannya di kanan. Klik ulang untuk melepas.</span>';
+      } else {
+        hintEl.className = 'hidden';
+      }
+
+      const optContainer = $('q-options');
+
+      if (q.type === 'kategori') {
+        optContainer.className = 'space-y-2.5';
+        optContainer.innerHTML = q.statements.map((st, sIdx) => {
+          const val = Array.isArray(selected) ? selected[sIdx] : null;
+          return `
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p class="${fs.opt} font-medium text-ink leading-snug flex-1">${st.text}</p>
+              <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <button type="button" data-st-idx="${sIdx}" data-st-val="true" class="kat-btn px-4 py-2 rounded-full text-xs font-bold tactile flex items-center justify-center gap-1.5 border ${val === true ? 'btn-success-grad border-transparent' : 'bg-slate-50 border-slate-200 text-muted hover:text-ink'}">
+                  <i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.25]"></i>
+                  <span>Benar</span>
+                </button>
+                <button type="button" data-st-idx="${sIdx}" data-st-val="false" class="kat-btn px-4 py-2 rounded-full text-xs font-bold tactile flex items-center justify-center gap-1.5 border ${val === false ? 'btn-danger-grad border-transparent' : 'bg-slate-50 border-slate-200 text-muted hover:text-ink'}">
+                  <i data-lucide="x" class="w-3.5 h-3.5 stroke-[2.25]"></i>
+                  <span>Salah</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.kat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sIdx = Number(btn.dataset.stIdx);
+            state.answers[idx][sIdx] = btn.dataset.stVal === 'true';
+            renderQuestion(false);
+          });
+        });
+      } else if (q.type === 'mcma') {
+        optContainer.className = 'space-y-2.5 landscape-options-grid';
+        optContainer.innerHTML = q.options.map((opt, optIdx) => {
+          const isSel = Array.isArray(selected) && selected.includes(optIdx);
+          return `
+            <button type="button" data-opt="${optIdx}" class="opt-btn w-full text-left p-3.5 sm:p-4 landscape-option-card rounded-2xl border tactile flex items-center gap-3.5 ${isSel ? 'border-violet-500 bg-violet-50/70 shadow-sm' : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/60'}">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition border ${isSel ? 'btn-primary-grad border-transparent' : 'bg-white border-slate-300'}">
+                ${isSel ? '<i data-lucide="check" class="w-4 h-4 stroke-[2.75]"></i>' : ''}
+              </span>
+              <span class="${fs.opt} font-medium text-ink leading-snug">${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const optIdx = Number(btn.dataset.opt);
+            const arr = Array.isArray(state.answers[idx]) ? [...state.answers[idx]] : [];
+            const pos = arr.indexOf(optIdx);
+            if (pos >= 0) arr.splice(pos, 1);
+            else arr.push(optIdx);
+            arr.sort((a, b) => a - b);
+            state.answers[idx] = arr;
+            renderQuestion(false);
+          });
+        });
+      } else if (q.type === 'isian') {
+        optContainer.className = 'space-y-2';
+        optContainer.innerHTML = `
+          <input
+            id="isian-input"
+            type="text"
+            value="${(selected || '').replace(/"/g, '&quot;')}"
+            placeholder="${q.placeholder || 'Ketik jawaban singkat Anda...'}"
+            class="w-full px-4 py-3.5 rounded-2xl bg-slate-50/70 border border-slate-200 ${fs.opt} font-semibold text-ink placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+          />
+        `;
+        $('isian-input').addEventListener('input', (e) => {
+          state.answers[idx] = e.target.value;
+          updateStatusBadge(idx);
+          renderNavGrids();
+        });
+      } else if (q.type === 'menjodohkan') {
+        const pairColors = ['bg-blue-600 text-white', 'bg-violet-600 text-white', 'bg-emerald-600 text-white'];
+        const pairHex = ['#2563EB', '#7C3AED', '#059669'];
+        const activeLeft = state.activeMatchLeft;
+        const activeRight = state.activeMatchRight;
+
+        optContainer.className = 'relative';
+        optContainer.innerHTML = `
+          <div id="match-stage" class="relative grid grid-cols-1 lg:grid-cols-[1fr_132px_1fr] gap-4 lg:gap-0 items-center">
+            <!-- Left column: Statements -->
+            <div class="space-y-2.5 relative z-10">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-muted">${activeRight !== null ? '1. Pilih Pernyataan untuk Pasangan ini' : '1. Pilih Pernyataan'}</p>
+              ${q.leftItems.map((item, lIdx) => {
+                const matchedR = selected[lIdx];
+                const isAct = activeLeft === lIdx;
+                return `
+                  <button type="button" data-left="${lIdx}" class="match-left-btn w-full text-left p-3.5 rounded-2xl border tactile flex items-center justify-between gap-2.5 ${isAct ? 'border-blue-500 bg-blue-50/80 ring-2 ring-blue-200' : 'border-slate-200/80 bg-white hover:border-slate-300'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${pairColors[lIdx % pairColors.length]}">${lIdx + 1}</span>
+                      <span class="${fs.opt} font-medium text-ink leading-snug">${item}</span>
+                    </div>
+                    <span class="lg:hidden shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold ${matchedR !== null ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-muted'}">
+                      ${matchedR !== null ? `↔ ${q.rightItems[matchedR]}` : 'Belum'}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Desktop SVG Connector Layer (wider 132px space for clear curves) -->
+            <svg id="match-lines-svg" class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></svg>
+            <div class="hidden lg:block"></div>
+
+            <!-- Right column: Pairs -->
+            <div class="space-y-2.5 relative z-10 pt-1 lg:pt-0">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-muted">${activeLeft !== null ? `2. Pilih Pasangan (#${activeLeft + 1})` : '2. Pilih Pasangan'}</p>
+              <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 lg:gap-2.5">
+                ${q.rightItems.map((rItem, rIdx) => {
+                  const ownerIdx = selected.indexOf(rIdx);
+                  const isPaired = ownerIdx !== -1;
+                  const isActR = activeRight === rIdx;
+                  return `
+                    <button type="button" data-right="${rIdx}" class="match-right-btn w-full p-3.5 rounded-2xl border tactile flex items-center justify-between gap-2 ${isActR ? 'border-blue-500 bg-blue-50/80 ring-2 ring-blue-200' : isPaired ? 'border-blue-400 bg-blue-50/50' : 'border-slate-200/80 bg-white hover:bg-slate-50'}">
+                      <span class="${fs.opt} font-semibold text-ink">${rItem}</span>
+                      ${isPaired ? `<span class="w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${pairColors[ownerIdx % pairColors.length]}">${ownerIdx + 1}</span>` : '<span class="w-5 h-5 rounded-full bg-slate-100 shrink-0"></span>'}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const drawMatchLines = () => {
+          const svg = $('match-lines-svg');
+          const stage = $('match-stage');
+          if (!svg || !stage || window.innerWidth < 1024) return;
+          const stageRect = stage.getBoundingClientRect();
+          if (stageRect.width === 0 || stageRect.height === 0) return;
+
+          const paths = [];
+          selected.forEach((rIdx, lIdx) => {
+            if (rIdx === null) return;
+            const leftEl = stage.querySelector(`.match-left-btn[data-left="${lIdx}"]`);
+            const rightEl = stage.querySelector(`.match-right-btn[data-right="${rIdx}"]`);
+            if (!leftEl || !rightEl) return;
+            const lr = leftEl.getBoundingClientRect();
+            const rr = rightEl.getBoundingClientRect();
+            const x1 = lr.right - stageRect.left;
+            const y1 = lr.top + lr.height / 2 - stageRect.top;
+            const x2 = rr.left - stageRect.left;
+            const y2 = rr.top + rr.height / 2 - stageRect.top;
+            const cx = (x1 + x2) / 2;
+            const color = pairHex[lIdx % pairHex.length];
+            paths.push(`
+              <path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" opacity="0.92" />
+              <circle cx="${x1}" cy="${y1}" r="5" fill="${color}" />
+              <circle cx="${x2}" cy="${y2}" r="5" fill="${color}" />
+            `);
+          });
+          svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+          svg.innerHTML = paths.join('');
+        };
+
+        requestAnimationFrame(drawMatchLines);
+        setTimeout(drawMatchLines, 80);
+        window.onresize = () => {
+          requestAnimationFrame(() => {
+            syncAllSliders();
+            drawMatchLines();
+          });
+        };
+
+        document.querySelectorAll('.match-left-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const lIdx = Number(btn.dataset.left);
+            const cur = state.answers[idx];
+            if (state.activeMatchRight !== null) {
+              const prevOwner = cur.indexOf(state.activeMatchRight);
+              if (prevOwner !== -1) cur[prevOwner] = null;
+              cur[lIdx] = state.activeMatchRight;
+              state.activeMatchLeft = null;
+              state.activeMatchRight = null;
+            } else if (state.activeMatchLeft === lIdx) {
+              state.activeMatchLeft = null;
+            } else if (cur[lIdx] !== null && state.activeMatchLeft === null) {
+              cur[lIdx] = null;
+            } else {
+              state.activeMatchLeft = lIdx;
+            }
+            renderQuestion(false);
+          });
+        });
+        document.querySelectorAll('.match-right-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const rIdx = Number(btn.dataset.right);
+            const cur = state.answers[idx];
+            if (state.activeMatchLeft !== null) {
+              const prevOwner = cur.indexOf(rIdx);
+              if (prevOwner !== -1) cur[prevOwner] = null;
+              cur[state.activeMatchLeft] = rIdx;
+              state.activeMatchLeft = null;
+              state.activeMatchRight = null;
+            } else if (state.activeMatchRight === rIdx) {
+              state.activeMatchRight = null;
+            } else {
+              const owner = cur.indexOf(rIdx);
+              if (owner !== -1) cur[owner] = null;
+              else state.activeMatchRight = rIdx;
+            }
+            renderQuestion(false);
+          });
+        });
+      } else if (q.type === 'uraian') {
+        const len = (selected || '').length;
+        optContainer.className = 'space-y-2';
+        optContainer.innerHTML = `
+          <textarea
+            id="uraian-input"
+            rows="4"
+            placeholder="${q.placeholder || 'Tuliskan jawaban Anda...'}"
+            class="w-full px-4 py-3.5 rounded-2xl bg-slate-50/70 border border-slate-200 ${fs.opt} text-ink leading-relaxed placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+          >${selected || ''}</textarea>
+          <p id="uraian-char-count" class="text-[11px] text-muted text-right tabular-nums">${len} karakter</p>
+        `;
+        $('uraian-input').addEventListener('input', (e) => {
+          state.answers[idx] = e.target.value;
+          $('uraian-char-count').textContent = `${e.target.value.length} karakter`;
+          updateStatusBadge(idx);
+          renderNavGrids();
+        });
+      } else {
+        const letters = ['A', 'B', 'C', 'D'];
+        optContainer.className = 'space-y-2.5 landscape-options-grid';
+        optContainer.innerHTML = q.options.map((opt, optIdx) => {
+          const isSel = selected === optIdx;
+          return `
+            <button type="button" data-opt="${optIdx}" class="opt-btn w-full text-left p-3.5 sm:p-4 landscape-option-card rounded-2xl border tactile flex items-center gap-3.5 ${isSel ? 'border-blue-500 bg-blue-50/75 shadow-sm' : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/60'}">
+              <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition ${isSel ? 'btn-primary-grad' : 'bg-slate-100 text-ink'}">${letters[optIdx]}</span>
+              <span class="${fs.opt} font-medium text-ink leading-snug">${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.answers[idx] = Number(btn.dataset.opt);
+            renderQuestion(false);
+          });
+        });
+      }
+
+      const isFirst = idx === 0;
+      const isLast = idx === QUESTIONS.length - 1;
+
+      ['desk-prev-btn', 'mob-prev-btn'].forEach((id) => {
+        const b = $(id);
+        b.disabled = isFirst;
+        b.classList.toggle('opacity-40', isFirst);
+      });
+
+      ['desk-flag-btn', 'mob-flag-btn'].forEach((id) => {
+        const b = $(id);
+        if (id === 'desk-flag-btn') {
+          b.className = isFlagged
+            ? 'h-10 min-h-[40px] w-full px-4 rounded-full btn-warn-grad font-semibold text-xs leading-none flex items-center justify-center gap-1.5 tactile whitespace-nowrap'
+            : 'h-10 min-h-[40px] w-full px-4 rounded-full ring-1 ring-inset ring-amber-300 bg-amber-50 text-amber-700 font-semibold text-xs leading-none flex items-center justify-center gap-1.5 tactile whitespace-nowrap';
+        } else {
+          b.className = isFlagged
+            ? 'h-10 px-2 rounded-full btn-warn-grad text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 tactile whitespace-nowrap'
+            : 'h-10 px-2 rounded-full ring-1 ring-inset ring-amber-300 bg-amber-50 text-amber-700 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 tactile whitespace-nowrap';
+        }
+      });
+
+      const allAnswered = QUESTIONS.every((_, i) => isQuestionAnswered(i));
+      const showSubmit = isLast && allAnswered;
+
+      $('desk-next-label').textContent = showSubmit ? 'Kumpulkan' : 'Selanjutnya';
+      $('mob-next-label').textContent = showSubmit ? 'Kumpulkan' : 'Selanjutnya';
+
+      const deskNext = $('desk-next-btn');
+      const mobNext = $('mob-next-btn');
+      if (showSubmit) {
+        deskNext.className = 'h-10 min-h-[40px] w-full px-4 rounded-full btn-success-grad font-semibold text-xs leading-none flex items-center justify-center gap-1.5 tactile whitespace-nowrap';
+        mobNext.className = 'h-10 px-2 rounded-full btn-success-grad text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 tactile whitespace-nowrap';
+      } else {
+        deskNext.className = 'h-10 min-h-[40px] w-full px-4 rounded-full btn-next-blue font-semibold text-xs leading-none flex items-center justify-center gap-1.5 tactile whitespace-nowrap';
+        mobNext.className = 'h-10 px-2 rounded-full btn-next-blue text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 tactile whitespace-nowrap';
+      }
+
+      renderNavGrids();
+      lucide.createIcons({ nodes: [$('question-card-container')] });
+    }
+
+    // ==================== PINCH-TO-ZOOM & PAN IMAGE MODAL ====================
+    function applyZoomTransform(scale, x = state.zoomX, y = state.zoomY, animate = false) {
+      const nextScale = Math.min(4, Math.max(1, scale));
+      const content = $('zoom-content');
+      if (nextScale <= 1.01) {
+        state.zoomScale = 1;
+        state.zoomX = 0;
+        state.zoomY = 0;
+      } else {
+        state.zoomScale = nextScale;
+        const maxPanX = (content.offsetWidth * (nextScale - 1)) / 2 + 48;
+        const maxPanY = (content.offsetHeight * (nextScale - 1)) / 2 + 48;
+        state.zoomX = Math.min(maxPanX, Math.max(-maxPanX, x));
+        state.zoomY = Math.min(maxPanY, Math.max(-maxPanY, y));
+      }
+      content.style.transition = animate ? 'transform 0.22s var(--smooth-ease)' : 'none';
+      content.style.transform = `translate3d(${state.zoomX}px, ${state.zoomY}px, 0) scale(${state.zoomScale})`;
+    }
+
+    $('q-image-btn').addEventListener('click', () => {
+      const q = QUESTIONS[state.currentQ];
+      if (!q.imageSvg) return;
+      const srcRect = $('q-image-btn').getBoundingClientRect();
+      const content = $('zoom-content');
+      content.innerHTML = q.imageSvg;
+      const zSvg = content.querySelector('svg');
+      if (zSvg) {
+        zSvg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        zSvg.classList.remove('h-auto');
+        zSvg.style.width = '100%';
+        zSvg.style.height = '100%';
+      }
+      applyZoomTransform(1, 0, 0, false);
+      openModal('modal-image-zoom');
+      lucide.createIcons({ nodes: [content] });
+
+      if (!prefersReducedMotion()) {
+        requestAnimationFrame(() => {
+          const dstRect = content.getBoundingClientRect();
+          if (dstRect.width > 0 && srcRect.width > 0) {
+            const dx = (srcRect.left + srcRect.width / 2) - (dstRect.left + dstRect.width / 2);
+            const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2);
+            const scale = Math.max(0.25, srcRect.width / dstRect.width);
+            content.getAnimations().forEach((a) => a.cancel());
+            content.animate(
+              [
+                { opacity: 0.6, transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})` },
+                { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+              ],
+              { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
+            );
+          }
+        });
+      }
+    });
+
+    $('close-zoom-btn').addEventListener('click', () => {
+      if (!prefersReducedMotion()) {
+        const content = $('zoom-content');
+        const srcBtn = $('q-image-btn');
+        if (srcBtn && !srcBtn.classList.contains('hidden')) {
+          const srcRect = srcBtn.getBoundingClientRect();
+          const dstRect = content.getBoundingClientRect();
+          if (srcRect.width > 0 && dstRect.width > 0) {
+            const dx = (srcRect.left + srcRect.width / 2) - (dstRect.left + dstRect.width / 2);
+            const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2);
+            const scale = Math.max(0.25, srcRect.width / dstRect.width);
+            content.animate(
+              [
+                { opacity: 1, transform: `translate3d(${state.zoomX}px, ${state.zoomY}px, 0) scale(${state.zoomScale})` },
+                { opacity: 0.4, transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})` }
+              ],
+              { duration: 170, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'forwards' }
+            );
+          }
+        }
+      }
+      closeModal('modal-image-zoom');
+    });
+
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panOriginX = 0;
+    let panOriginY = 0;
+    let isPanningTouch = false;
+    let isPanningMouse = false;
+    let lastTapTime = 0;
+    const zoomStage = $('zoom-stage');
+
+    zoomStage.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        isPanningTouch = false;
+        pinchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        pinchStartScale = state.zoomScale;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          applyZoomTransform(state.zoomScale > 1.2 ? 1 : 2.2, 0, 0, true);
+          isPanningTouch = false;
+        } else if (state.zoomScale > 1) {
+          isPanningTouch = true;
+          panStartX = e.touches[0].clientX;
+          panStartY = e.touches[0].clientY;
+          panOriginX = state.zoomX;
+          panOriginY = state.zoomY;
+        }
+        lastTapTime = now;
+      }
+    }, { passive: true });
+
+    zoomStage.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        applyZoomTransform(pinchStartScale * (dist / pinchStartDist), state.zoomX, state.zoomY, false);
+      } else if (e.touches.length === 1 && isPanningTouch && state.zoomScale > 1) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - panStartX;
+        const dy = e.touches[0].clientY - panStartY;
+        applyZoomTransform(state.zoomScale, panOriginX + dx, panOriginY + dy, false);
+      }
+    }, { passive: false });
+
+    zoomStage.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) pinchStartDist = 0;
+      if (e.touches.length === 0) isPanningTouch = false;
+    }, { passive: true });
+
+    zoomStage.addEventListener('mousedown', (e) => {
+      if (state.zoomScale <= 1) return;
+      isPanningMouse = true;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panOriginX = state.zoomX;
+      panOriginY = state.zoomY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanningMouse) return;
+      const dx = e.clientX - panStartX;
+      const dy = e.clientY - panStartY;
+      applyZoomTransform(state.zoomScale, panOriginX + dx, panOriginY + dy, false);
+    });
+
+    window.addEventListener('mouseup', () => {
+      isPanningMouse = false;
+    });
+
+    zoomStage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.22 : -0.22;
+      applyZoomTransform(state.zoomScale + delta, state.zoomX, state.zoomY, true);
+    }, { passive: false });
+
+    // ==================== 1-50 NAVIGATION GRID & QUICK FILTER ====================
+    function setNavFilter(filterVal) {
+      state.navFilter = filterVal;
+      ['desk-nfilter-btn', 'mob-nfilter-btn'].forEach((cls) => {
+        document.querySelectorAll(`.${cls}`).forEach((b) => {
+          const active = b.dataset.nfilter === filterVal;
+          b.classList.toggle('text-ink', active);
+          b.classList.toggle('text-muted', !active);
+        });
+      });
+      const activeDesk = document.querySelector(`.desk-nfilter-btn[data-nfilter="${filterVal}"]`);
+      if (activeDesk) moveSlider('desk-nav-filter-ind', activeDesk);
+      const activeMob = document.querySelector(`.mob-nfilter-btn[data-nfilter="${filterVal}"]`);
+      if (activeMob) moveSlider('mob-nav-filter-ind', activeMob);
+      renderNavGrids();
+    }
+
+    document.querySelectorAll('.desk-nfilter-btn, .mob-nfilter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setNavFilter(btn.dataset.nfilter));
+    });
+
+    function renderNavGrids() {
+      const answeredCount = QUESTIONS.filter((_, i) => isQuestionAnswered(i)).length;
+      const flaggedCount = state.flagged.filter(Boolean).length;
+      const emptyCount = QUESTIONS.length - answeredCount;
+
+      document.querySelectorAll('.nf-count-all').forEach((el) => { el.textContent = QUESTIONS.length; });
+      document.querySelectorAll('.nf-count-empty').forEach((el) => { el.textContent = emptyCount; });
+      document.querySelectorAll('.nf-count-flagged').forEach((el) => { el.textContent = flaggedCount; });
+      document.querySelectorAll('.nf-count-answered').forEach((el) => { el.textContent = answeredCount; });
+
+      const matchingIndices = QUESTIONS.map((_, i) => i).filter((i) => {
+        const isFlagged = state.flagged[i];
+        const answered = isQuestionAnswered(i);
+        if (state.navFilter === 'empty') return !answered;
+        if (state.navFilter === 'flagged') return isFlagged;
+        if (state.navFilter === 'answered') return answered;
+        return true;
+      });
+
+      const buildGridHTML = () => {
+        if (matchingIndices.length === 0) {
+          return `<div class="col-span-5 py-8 text-center text-xs text-muted">Tidak ada soal pada kategori filter ini.</div>`;
+        }
+        return matchingIndices.map((i) => {
+          const isActive = i === state.currentQ;
+          const isFlagged = state.flagged[i];
+          const answered = isQuestionAnswered(i);
+
+          let cls = 'bg-slate-100 text-ink hover:bg-slate-200';
+          if (isActive) cls = 'btn-primary-grad ring-2 ring-blue-300 ring-offset-1';
+          else if (isFlagged) cls = 'btn-warn-grad';
+          else if (answered) cls = 'btn-success-grad';
+
+          return `<button type="button" data-q-idx="${i}" class="grid-jump-btn h-9 rounded-xl text-xs font-bold tabular-nums flex items-center justify-center tactile ${cls}">${i + 1}</button>`;
+        }).join('');
+      };
+
+      const deskGrid = $('desktop-nav-grid');
+      const mobGrid = $('mobile-nav-grid');
+      const mobModalOpen = !$('modal-grid').classList.contains('hidden');
+      const deskVisible = deskGrid.offsetParent !== null;
+      if (!mobModalOpen && !deskVisible) return;
+
+      const totalRows = Math.ceil(QUESTIONS.length / 5);
+      const displayRows = Math.min(8, Math.max(1, totalRows));
+      const mobGridHeightPx = displayRows * 36 + (displayRows - 1) * 8 + 12;
+
+      const html = buildGridHTML();
+      if (deskVisible) {
+        deskGrid.style.height = '';
+        deskGrid.innerHTML = html;
+      }
+      if (mobModalOpen) {
+        mobGrid.style.height = `${mobGridHeightPx}px`;
+        mobGrid.innerHTML = html;
+      }
+
+      document.querySelectorAll('.grid-jump-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.qIdx);
+          const dir = target > state.currentQ ? 'next' : (target < state.currentQ ? 'prev' : 'fade');
+          spawnExitClone(dir);
+          state.currentQ = target;
+          state.activeMatchLeft = null; state.activeMatchRight = null;
+          closeModal('modal-grid');
+          renderQuestion(dir);
+        });
+      });
+
+      requestAnimationFrame(syncAllSliders);
+    }
+
+    function goPrev() {
+      if (state.currentQ > 0) {
+        spawnExitClone('prev');
+        state.currentQ--;
+        state.activeMatchLeft = null; state.activeMatchRight = null;
+        renderQuestion('prev');
+      }
+    }
+
+    function goNextOrSubmit() {
+      if (state.currentQ < QUESTIONS.length - 1) {
+        spawnExitClone('next');
+        state.currentQ++;
+        state.activeMatchLeft = null; state.activeMatchRight = null;
+        renderQuestion('next');
+      } else {
+        const firstUnanswered = QUESTIONS.findIndex((_, i) => !isQuestionAnswered(i));
+        if (firstUnanswered !== -1) {
+          spawnExitClone('prev');
+          state.currentQ = firstUnanswered;
+          state.activeMatchLeft = null; state.activeMatchRight = null;
+          renderQuestion('prev');
+        } else {
+          openConfirmSubmit();
+        }
+      }
+    }
+
+    function toggleFlag() {
+      state.flagged[state.currentQ] = !state.flagged[state.currentQ];
+      renderQuestion(false);
+    }
+
+    $('desk-prev-btn').addEventListener('click', goPrev);
+    $('mob-prev-btn').addEventListener('click', goPrev);
+    $('desk-next-btn').addEventListener('click', goNextOrSubmit);
+    $('mob-next-btn').addEventListener('click', goNextOrSubmit);
+    $('desk-flag-btn').addEventListener('click', toggleFlag);
+    $('mob-flag-btn').addEventListener('click', toggleFlag);
+
+    function applyDesktopNavState() {
+      const aside = $('desktop-nav-aside');
+      const toggleBtn = $('open-grid-btn');
+      const scrollBody = $('exam-scroll-body');
+      const deskBar = $('desk-action-bar');
+      if (!aside) return;
+      if (window.innerWidth >= 1024) {
+        aside.classList.toggle('is-closed', !state.deskNavOpen);
+        if (scrollBody) scrollBody.classList.toggle('has-aside', state.deskNavOpen);
+        if (deskBar) deskBar.classList.toggle('has-aside', state.deskNavOpen);
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(state.deskNavOpen));
+        if (state.deskNavOpen) {
+          requestAnimationFrame(() => {
+            renderNavGrids();
+            syncAllSliders();
+          });
+        }
+      }
+    }
+
+    $('close-desk-nav-btn').addEventListener('click', () => {
+      state.deskNavOpen = false;
+      applyDesktopNavState();
+    });
+
+    $('open-grid-btn').addEventListener('click', () => {
+      if (window.innerWidth >= 1024) {
+        state.deskNavOpen = !state.deskNavOpen;
+        applyDesktopNavState();
+        return;
+      }
+      $('modal-grid').classList.remove('hidden');
+      renderNavGrids();
+      openModal('modal-grid');
+      requestAnimationFrame(() => {
+        const activeMob = document.querySelector(`.mob-nfilter-btn[data-nfilter="${state.navFilter}"]`);
+        if (activeMob) moveSlider('mob-nav-filter-ind', activeMob);
+      });
+    });
+    $('close-grid-btn').addEventListener('click', () => closeModal('modal-grid'));
+
+    // ==================== CONFIRM & SUBMIT (CUSTOM MCMA CHECKBOX) ====================
+    function setConfirmCheck(checked) {
+      state.confirmChecked = checked;
+      const btn = $('confirm-checkbox-btn');
+      const box = $('confirm-checkbox-box');
+      const okBtn = $('confirm-ok-btn');
+
+      btn.setAttribute('aria-checked', String(checked));
+      if (checked) {
+        box.className = 'w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition border btn-primary-grad border-transparent';
+        box.innerHTML = '<i data-lucide="check" class="w-4 h-4 stroke-[2.75]"></i>';
+        okBtn.disabled = false;
+        okBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+      } else {
+        box.className = 'w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition border bg-white border-slate-300';
+        box.innerHTML = '';
+        okBtn.disabled = true;
+        okBtn.classList.add('opacity-40', 'cursor-not-allowed');
+      }
+      lucide.createIcons();
+    }
+
+    $('confirm-checkbox-btn').addEventListener('click', () => {
+      setConfirmCheck(!state.confirmChecked);
+    });
+
+    function openConfirmSubmit() {
+      closeModal('modal-grid');
+      const answered = QUESTIONS.filter((_, i) => isQuestionAnswered(i)).length;
+      const flagged = state.flagged.filter(Boolean).length;
+      const empty = QUESTIONS.length - answered;
+
+      $('confirm-icon-wrap').className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center btn-success-grad';
+      $('confirm-icon-wrap').innerHTML = '<i data-lucide="check-circle-2" class="w-6 h-6 stroke-[2]"></i>';
+      $('confirm-title').textContent = 'Kumpulkan Ujian?';
+      $('confirm-desc').textContent = `${answered} dijawab, ${flagged} ragu-ragu, dan ${empty} belum dijawab dari 50 soal.`;
+      $('confirm-check-label').textContent = 'Saya yakin ingin mengumpulkan semua jawaban dan mengakhiri ujian.';
+      delete $('confirm-ok-btn').dataset.morphing;
+      $('confirm-ok-btn').className = 'flex-1 py-3 rounded-2xl btn-success-grad text-xs font-semibold flex items-center justify-center tactile opacity-40 cursor-not-allowed';
+      $('confirm-ok-btn').textContent = 'Ya, Kumpulkan';
+
+      setConfirmCheck(false);
+      state.confirmAction = finishExam;
+      openModal('modal-confirm');
+    }
+
+    function openConfirmExit() {
+      setExamInfoOpen(false);
+      $('confirm-icon-wrap').className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center btn-danger-grad';
+      $('confirm-icon-wrap').innerHTML = '<i data-lucide="alert-triangle" class="w-6 h-6 stroke-[2]"></i>';
+      $('confirm-title').textContent = 'Keluar dari Ujian?';
+      $('confirm-desc').textContent = 'Progres jawaban pada sesi ini tidak akan disimpan jika Anda keluar sekarang.';
+      $('confirm-check-label').textContent = 'Saya yakin ingin keluar dari sesi ujian ini.';
+      delete $('confirm-ok-btn').dataset.morphing;
+      $('confirm-ok-btn').className = 'flex-1 py-3 rounded-2xl btn-danger-grad text-xs font-semibold flex items-center justify-center tactile opacity-40 cursor-not-allowed';
+      $('confirm-ok-btn').textContent = 'Ya, Keluar';
+
+      setConfirmCheck(false);
+      state.confirmAction = () => {
+        if (state.timerId) clearInterval(state.timerId);
+        showView('view-home');
+      };
+      openModal('modal-confirm');
+    }
+
+    $('desk-submit-btn').addEventListener('click', openConfirmSubmit);
+    $('mob-submit-btn').addEventListener('click', openConfirmSubmit);
+    $('exam-exit-btn').addEventListener('click', openConfirmExit);
+
+    $('confirm-cancel-btn').addEventListener('click', () => closeModal('modal-confirm'));
+    $('confirm-ok-btn').addEventListener('click', () => {
+      if (!state.confirmChecked) return;
+      morphButton($('confirm-ok-btn'), 'Selesai', () => {
+        closeModal('modal-confirm');
+        if (typeof state.confirmAction === 'function') state.confirmAction();
+      });
+    });
+
+    function finishExam() {
+      if (state.timerId) clearInterval(state.timerId);
+      let correct = 0;
+      let wrong = 0;
+      let empty = 0;
+
+      QUESTIONS.forEach((q, i) => {
+        const ans = state.answers[i];
+        if (!isQuestionAnswered(i)) {
+          empty++;
+        } else if (q.type === 'mcma') {
+          const isMatch = ans.length === q.answer.length && ans.every((v, idx) => v === q.answer[idx]);
+          if (isMatch) correct++;
+          else wrong++;
+        } else if (q.type === 'kategori') {
+          const isMatch = q.statements.every((st, sIdx) => ans[sIdx] === st.answer);
+          if (isMatch) correct++;
+          else wrong++;
+        } else if (q.type === 'menjodohkan') {
+          const isMatch = q.answer.every((val, lIdx) => ans[lIdx] === val);
+          if (isMatch) correct++;
+          else wrong++;
+        } else if (q.type === 'isian') {
+          const norm = ans.trim().toLowerCase();
+          if (q.accepted.includes(norm)) correct++;
+          else wrong++;
+        } else if (q.type === 'uraian') {
+          if (ans.trim().length >= 5) correct++;
+          else wrong++;
+        } else {
+          if (ans === q.answer) correct++;
+          else wrong++;
+        }
+      });
+
+      const score = Math.round((correct / QUESTIONS.length) * 100);
+      $('result-exam-title').textContent = state.currentExam.title;
+      animateRollingNumber($('result-score'), score, 700);
+      $('result-correct').textContent = correct;
+      $('result-wrong').textContent = wrong;
+      $('result-empty').textContent = empty;
+
+      if (state.currentExam && !state.completedExams.includes(state.currentExam.id)) {
+        state.completedExams.push(state.currentExam.id);
+      }
+
+      showView('view-result');
+    }
+
+    $('result-home-btn').addEventListener('click', () => {
+      renderHome();
+      showView('view-home');
+    });
+
+
+    // ==================== DEFAULT IMAGE PRELOAD + FADE ====================
+    const DEFAULT_SCHOOL_LOGO = 'https://i.imgur.com/uJw5HNF.png';
+    const DEFAULT_PROFILE_PHOTO = 'https://i.imgur.com/EcH9wSw.jpeg';
+
+    function preloadAndApplyImage(url, onReady) {
+      const loader = new Image();
+      loader.decoding = 'async';
+      loader.onload = () => {
+        if (loader.naturalWidth > 0) onReady(url);
+      };
+      loader.onerror = () => {};
+      loader.src = url;
+      if (loader.complete && loader.naturalWidth > 0) {
+        onReady(url);
+      }
+    }
+
+    function initDefaultImages() {
+      preloadAndApplyImage(DEFAULT_SCHOOL_LOGO, (url) => {
+        document.querySelectorAll('img[data-school-logo]').forEach((img) => {
+          img.src = url;
+          requestAnimationFrame(() => {
+            img.classList.remove('opacity-0');
+            img.classList.add('opacity-100');
+          });
+        });
+        document.querySelectorAll('[data-logo-fallback]').forEach((el) => {
+          el.classList.add('opacity-0');
+        });
+      });
+
+      preloadAndApplyImage(DEFAULT_PROFILE_PHOTO, (url) => {
+        document.querySelectorAll('img[data-profile-avatar]').forEach((img) => {
+          img.src = url;
+          requestAnimationFrame(() => {
+            img.classList.add('is-loaded');
+          });
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initDefaultImages();
+      requestAnimationFrame(syncAllSliders);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncAllSliders);
+      }
+    });
+  </script>
+</body>
+</html>
