@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Rafanan CBT v0.1.11</title>
+  <title>Rafanan CBT v0.1.14</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -316,9 +316,36 @@
       #view-login .landing-copy > * + * { margin-top: 8px; }
       .landing-copy > div:last-child { padding-top: 0; }
     }
+    /* Global single-load background WebP (shared by Login, Home, Exam & Result) */
+    #global-bg-webp {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: bottom;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 800ms ease-in-out;
+    }
+    html:has(#view-login:not(.hidden)),
+    body:has(#view-login:not(.hidden)) {
+      overflow: hidden;
+      height: 100dvh;
+      overscroll-behavior: none;
+    }
+    body.bg-ready #global-bg-webp {
+      opacity: 1;
+    }
+    body:has(#view-exam:not(.hidden)) #global-bg-webp {
+      opacity: 0 !important;
+      visibility: hidden;
+    }
     /* Keep the decorative band below the text on wide screens. */
     @media (min-aspect-ratio: 8/5) {
-      #view-login > img.landing-webp { object-fit: fill; }
+      #global-bg-webp { object-fit: fill; }
     }
     @media (orientation: landscape) {
       .landing-main {
@@ -605,7 +632,7 @@
       -webkit-backdrop-filter: blur(18px) saturate(165%);
       border: 1px solid rgba(15, 23, 42, 0.08);
       box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(255, 255, 255, 0.92) inset;
-      transform: translate3d(18px, -10px, 0) scale(0.96);
+      transform: translate3d(calc(100% + 24px), 0, 0);
       opacity: 0;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
       touch-action: none;
@@ -668,10 +695,13 @@
 <body class="ios-canvas min-h-screen selection:bg-blue-100 selection:text-blue-900">
 
   <!-- Global iOS Glass Toast Container (Top-Right HP & Desktop) -->
+    <!-- Single-Load Shared Background WebP (fallback: .ios-canvas / landing SVG) -->
+  <img id="global-bg-webp" src="https://imgsharehub.com/i/sf1d8llh.webp" alt="" decoding="async" aria-hidden="true" />
+
   <div id="toast-container" aria-live="polite" aria-atomic="false"></div>
 
   <!-- ==================== VIEW 1: LANDING (SMPN 3 JAYAPURA • BRIGHT BLUE) ==================== -->
-  <section id="view-login" class="relative h-[100dvh] w-full overflow-hidden flex flex-col justify-between bg-[#E0F2FE] text-ink fade-pop">
+  <section id="view-login" class="relative z-10 h-[100dvh] w-full overflow-hidden flex flex-col justify-between text-ink fade-pop">
     <!-- Bright light-blue, bright-blue & white wave background -->
     <svg
       class="landing-fallback absolute inset-0 w-full h-full"
@@ -714,9 +744,6 @@
       <circle cx="1315" cy="180" r="6" fill="#FFFFFF" opacity="0.85" />
     </svg>
 
-    <img class="landing-webp absolute inset-0 w-full h-full object-cover object-bottom"
-         src="https://imgsharehub.com/i/sf1d8llh.webp" alt="" decoding="async" />
-
     <!-- Top Brand Header (Unboxed full school logo with preload fade, version pill top-right) -->
     <header class="relative z-20 max-w-6xl w-full mx-auto px-5 sm:px-10 pt-5 sm:pt-7 flex items-center justify-between gap-3 shrink-0">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -735,7 +762,7 @@
           <span class="text-[11px] font-semibold text-blue-700/90 block">CBT Online</span>
         </div>
       </div>
-      <span class="px-2.5 py-1 rounded-full bg-white/85 border border-sky-200/80 text-[10px] sm:text-[11px] font-bold text-sky-800 tabular-nums shrink-0">v0.1.11</span>
+      <span class="px-2.5 py-1 rounded-full bg-white/85 border border-sky-200/80 text-[10px] sm:text-[11px] font-bold text-sky-800 tabular-nums shrink-0" data-app-version>v0.1.14</span>
     </header>
 
     <main class="landing-main relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-10 flex-1 min-h-0">
@@ -807,7 +834,7 @@
   </section>
 
   <!-- ==================== VIEW 2: HOME (EDGE-TO-EDGE PROFILE + ACCORDION EXAM CARDS) ==================== -->
-  <section id="view-home" class="hidden min-h-screen pb-8 fade-pop">
+  <section id="view-home" class="hidden relative z-10 min-h-[100dvh] flex flex-col fade-pop">
     <!-- Edge-to-Edge Centered Student Identity Card (flush top/left/right) -->
     <div class="relative w-full glass-panel rounded-t-none rounded-b-[28px] border-t-0 border-x-0 px-5 pt-6 pb-5 text-center">
       <div class="max-w-2xl mx-auto relative">
@@ -842,7 +869,7 @@
     </div>
 
     <!-- Exam List Section (stays floating with comfortable side padding) -->
-    <div class="max-w-2xl mx-auto px-4 pt-5 space-y-3">
+    <div class="w-full max-w-2xl mx-auto px-4 pt-5 space-y-3">
       <div class="flex items-center justify-between px-1">
         <h3 class="text-base sm:text-lg font-bold text-ink tracking-tight">Daftar Ujian</h3>
         <span id="home-exam-count" class="px-2.5 py-1 rounded-full bg-slate-200/70 text-[11px] font-semibold text-muted tabular-nums">2 ujian</span>
@@ -860,10 +887,18 @@
 
       <div id="exam-list-container" class="space-y-3"></div>
     </div>
+
+    <footer class="mt-auto pt-8 pb-5 px-4 text-center text-[11px] font-medium text-sky-900/75">
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-snug">
+        <span>CBT Online • SMP Negeri 3 Jayapura</span>
+        <span class="hidden sm:inline text-sky-900/40">•</span>
+        <span>Didukung oleh <strong class="font-bold text-sky-950">Rafanan CBT</strong> • <span class="tabular-nums font-semibold text-sky-900" data-app-version></span></span>
+      </div>
+    </footer>
   </section>
 
   <!-- ==================== VIEW 3: EXAM ==================== -->
-  <section id="view-exam" class="hidden min-h-screen">
+  <section id="view-exam" class="hidden relative z-10 min-h-screen">
     <!-- Top Frosted Glass Edge-to-Edge Exam Header (flush top/left/right) -->
     <header class="fixed top-0 left-0 right-0 z-30 p-0">
       <div id="exam-header-card" class="w-full glass-pill rounded-t-none rounded-b-[24px] border-t-0 border-x-0 px-3 sm:px-5 pt-2.5 pb-0 landscape-compact-header relative transition-shadow duration-300">
@@ -1068,6 +1103,14 @@
 
 
       </div>
+
+      <footer class="mt-5 pb-1 px-2 text-center text-[11px] font-medium text-slate-500">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-snug">
+          <span>CBT Online • SMP Negeri 3 Jayapura</span>
+          <span class="hidden sm:inline text-slate-300">•</span>
+          <span>Didukung oleh <strong class="font-bold text-slate-700">Rafanan CBT</strong> • <span class="tabular-nums font-semibold text-slate-600" data-app-version></span></span>
+        </div>
+      </footer>
     </main>
     </div>
 
@@ -1176,7 +1219,7 @@
   </section>
 
   <!-- ==================== VIEW 4: RESULT ==================== -->
-  <section id="view-result" class="hidden min-h-screen flex items-center justify-center px-4 py-8 fade-pop">
+  <section id="view-result" class="hidden relative z-10 min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 fade-pop">
     <div class="w-full max-w-md glass-panel rounded-[28px] p-6 sm:p-8 text-center space-y-5">
       <div class="inline-flex items-center justify-center w-16 h-16 rounded-full btn-success-grad mx-auto">
         <i data-lucide="award" class="w-8 h-8 stroke-[1.75]"></i>
@@ -1215,6 +1258,14 @@
         Kembali ke Beranda
       </button>
     </div>
+
+    <footer class="pt-6 pb-2 px-4 text-center text-[11px] font-medium text-sky-900/75">
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-snug">
+        <span>CBT Online • SMP Negeri 3 Jayapura</span>
+        <span class="hidden sm:inline text-sky-900/40">•</span>
+        <span>Didukung oleh <strong class="font-bold text-sky-950">Rafanan CBT</strong> • <span class="tabular-nums font-semibold text-sky-900" data-app-version></span></span>
+      </div>
+    </footer>
   </section>
 
   <!-- ==================== MODALS ==================== -->
@@ -1475,6 +1526,13 @@
 
   <script>
     // ==================== DATA & STATE ====================
+    const APP_VERSION = 'v0.1.14';
+    function applyAppVersion() {
+      document.title = `Rafanan CBT ${APP_VERSION}`;
+      document.querySelectorAll('[data-app-version]').forEach((el) => {
+        el.textContent = APP_VERSION;
+      });
+    }
     const PYTHAGORAS_SVG = `
       <svg viewBox="0 0 260 190" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Segitiga siku-siku Pythagoras">
         <defs>
@@ -3377,15 +3435,30 @@
 
     async function initLandingArt() {
       const page = $('view-login');
-      const images = page.querySelectorAll('.landing-webp');
-      try {
-        await Promise.all(Array.from(images, image => image.decode()));
-      } catch {
-        // Keep both original SVG layers if either WebP fails to load or decode.
-        return;
+      const bgImg = $('global-bg-webp');
+      const studentImg = page.querySelector('.landing-students');
+
+      // Decode shared background once for all views (fallback: .ios-canvas & landing SVG)
+      let bgOk = false;
+      if (bgImg) {
+        try {
+          await bgImg.decode();
+          bgOk = true;
+          requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('bg-ready')));
+        } catch {
+          bgOk = false;
+        }
       }
-      // Let the SVG paint first, even when both images are cached.
-      requestAnimationFrame(() => requestAnimationFrame(() => page.classList.add('art-ready')));
+
+      // Fade landing SVG fallback only when both background & student art decode cleanly
+      if (bgOk && studentImg) {
+        try {
+          await studentImg.decode();
+          requestAnimationFrame(() => requestAnimationFrame(() => page.classList.add('art-ready')));
+        } catch {
+          // Keep landing SVG fallback if student illustration fails to load
+        }
+      }
     }
 
     function initDefaultImages() {
@@ -3413,6 +3486,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      applyAppVersion();
       lucide.createIcons();
       initDefaultImages();
       initLandingArt();
