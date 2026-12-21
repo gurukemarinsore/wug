@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Rafanan CBT Guru v0.1.12</title>
+  <title>Rafanan CBT Guru v0.1.13</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -710,11 +710,9 @@
       border-color: #2563EB;
       box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
     }
-    math-field::part(virtual-keyboard-toggle) {
-      color: #2563EB;
-    }
+    math-field::part(virtual-keyboard-toggle),
     math-field::part(menu-toggle) {
-      display: none;
+      display: none !important;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -749,7 +747,7 @@
           <span class="inline-flex items-center gap-1 mt-0.5 text-[10.5px] font-bold text-blue-700">
             <span>Panel Guru</span>
             <span class="text-slate-300">•</span>
-            <span class="tabular-nums text-slate-500 font-semibold" data-app-version>v0.1.12</span>
+            <span class="tabular-nums text-slate-500 font-semibold" data-app-version>v0.1.13</span>
           </span>
         </div>
       </div>
@@ -799,7 +797,7 @@
           </div>
           <div class="leading-tight min-w-0">
             <span class="text-sm font-extrabold text-ink block truncate">SMPN 3 Jayapura</span>
-            <span class="text-[10.5px] font-bold text-blue-700">Panel Guru • <span data-app-version>v0.1.12</span></span>
+            <span class="text-[10.5px] font-bold text-blue-700">Panel Guru • <span data-app-version>v0.1.13</span></span>
           </div>
         </div>
         <button id="close-drawer-btn" type="button" aria-label="Tutup Menu" class="w-8 h-8 rounded-full bg-slate-100 text-ink flex items-center justify-center tactile">
@@ -1412,7 +1410,7 @@
       <div class="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 leading-snug">
         <span>Panel Guru • SMP Negeri 3 Jayapura</span>
         <span class="hidden sm:inline text-sky-900/40">•</span>
-        <span>Didukung oleh <strong class="font-bold text-sky-950">Rafanan CBT</strong> • <span class="tabular-nums font-semibold text-sky-900" data-app-version>v0.1.12</span></span>
+        <span>Didukung oleh <strong class="font-bold text-sky-950">Rafanan CBT</strong> • <span class="tabular-nums font-semibold text-sky-900" data-app-version>v0.1.13</span></span>
       </div>
     </footer>
   </div>
@@ -1572,7 +1570,7 @@
 
       <!-- MathLive Visual Field -->
       <div id="ms-field-wrap" class="shrink-0">
-        <math-field id="ms-mathfield" class="ios-mathfield" math-virtual-keyboard-policy="auto"></math-field>
+        <math-field id="ms-mathfield" class="ios-mathfield" math-virtual-keyboard-policy="manual"></math-field>
         <p id="ms-fallback-note" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2">
           Mode offline: editor visual memerlukan koneksi internet untuk memuat MathLive. Anda tetap bisa mengetik rumus manual.
         </p>
@@ -1610,7 +1608,7 @@
 
   <script>
     // ==================== CONSTANTS & INITIAL DATA ====================
-    const APP_VERSION = 'v0.1.12';
+    const APP_VERSION = 'v0.1.13';
     const DEFAULT_SCHOOL_LOGO = 'https://i.imgur.com/uJw5HNF.png';
 
     const PYTHAGORAS_SVG = `
@@ -3110,8 +3108,14 @@
       fallbackNote.classList.toggle('hidden', hasMathLive);
 
       renderMathToolbar();
+      if (window.mathVirtualKeyboard) {
+        try { window.mathVirtualKeyboard.hide(); } catch (_) {}
+      }
       openModal('modal-math-studio');
       setTimeout(() => {
+        if (window.mathVirtualKeyboard) {
+          try { window.mathVirtualKeyboard.hide(); } catch (_) {}
+        }
         try {
           mf.value = '';
           if (initialTemplate) {
@@ -3315,17 +3319,99 @@
       insertHtmlNodeAtCursor($('q-text-inp'), makeImgChipHtml('PYTHAGORAS'));
       showToast({ type: 'info', title: 'Contoh SVG disisipkan', message: 'Segitiga Pythagoras masuk tepat di posisi kursor.' });
     });
-    $('q-img-file-inp').addEventListener('change', (e) => {
+    function formatFileBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error || new Error('Gagal membaca file gambar.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function convertImageFileToWebP(file, maxSide = 1024, quality = 0.85) {
+      return new Promise((resolve) => {
+        if (file.type === 'image/svg+xml') {
+          readFileAsDataUrl(file).then((dataUrl) => resolve({ dataUrl, converted: false })).catch(() => resolve({ dataUrl: '', converted: false }));
+          return;
+        }
+        const objUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const origW = img.naturalWidth || img.width;
+            const origH = img.naturalHeight || img.height;
+            const longest = Math.max(origW, origH);
+            const scale = longest > maxSide ? (maxSide / longest) : 1;
+            const outW = Math.max(1, Math.round(origW * scale));
+            const outH = Math.max(1, Math.round(origH * scale));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Canvas 2D unavailable');
+            ctx.clearRect(0, 0, outW, outH);
+            ctx.drawImage(img, 0, 0, outW, outH);
+
+            const webpDataUrl = canvas.toDataURL('image/webp', quality);
+            if (!webpDataUrl.startsWith('data:image/webp')) {
+              throw new Error('Browser tidak mendukung encode WebP');
+            }
+            const estBytes = Math.round(((webpDataUrl.split(',')[1] || '').length * 3) / 4);
+            resolve({
+              dataUrl: webpDataUrl,
+              converted: true,
+              origW,
+              origH,
+              outW,
+              outH,
+              origBytes: file.size || 0,
+              outBytes: estBytes
+            });
+          } catch (_) {
+            readFileAsDataUrl(file).then((dataUrl) => resolve({ dataUrl, converted: false })).catch(() => resolve({ dataUrl: '', converted: false }));
+          } finally {
+            URL.revokeObjectURL(objUrl);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          readFileAsDataUrl(file).then((dataUrl) => resolve({ dataUrl, converted: false })).catch(() => resolve({ dataUrl: '', converted: false }));
+        };
+        img.src = objUrl;
+      });
+    }
+
+    $('q-img-file-inp').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const target = pendingImgTarget || lastActiveTarget || $('q-text-inp');
-        insertHtmlNodeAtCursor(target, makeImgChipHtml(String(reader.result)));
-        e.target.value = '';
-        pendingImgTarget = null;
-      };
-      reader.readAsDataURL(file);
+      const target = pendingImgTarget || lastActiveTarget || $('q-text-inp');
+      const res = await convertImageFileToWebP(file, 1024, 0.85);
+      if (res.dataUrl) {
+        insertHtmlNodeAtCursor(target, makeImgChipHtml(res.dataUrl));
+        if (res.converted && typeof showToast === 'function') {
+          showToast({
+            type: 'success',
+            title: 'Gambar dioptimalkan ke WebP',
+            message: `${res.outW}×${res.outH} px • ${formatFileBytes(res.origBytes)} → ${formatFileBytes(res.outBytes)}`,
+            duration: 3600
+          });
+        }
+      } else if (typeof showToast === 'function') {
+        showToast({
+          type: 'error',
+          title: 'Gagal memuat gambar',
+          message: 'Silakan coba file gambar lain (PNG, JPG, atau WebP).'
+        });
+      }
+      e.target.value = '';
+      pendingImgTarget = null;
     });
 
     $('q-passage-inp').addEventListener('input', () => renderLivePreview());
