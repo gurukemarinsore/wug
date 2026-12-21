@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Rafanan CBT v0.1.18</title>
+  <title>Rafanan CBT v0.1.19</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -811,7 +811,7 @@
           <span class="text-[11px] font-semibold text-blue-700/90 block">CBT Online</span>
         </div>
       </div>
-      <span class="px-2.5 py-1 rounded-full bg-white/85 border border-sky-200/80 text-[10px] sm:text-[11px] font-bold text-sky-800 tabular-nums shrink-0" data-app-version>v0.1.18</span>
+      <span class="px-2.5 py-1 rounded-full bg-white/85 border border-sky-200/80 text-[10px] sm:text-[11px] font-bold text-sky-800 tabular-nums shrink-0" data-app-version>v0.1.19</span>
     </header>
 
     <main class="landing-main relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-10 flex-1 min-h-0">
@@ -921,13 +921,13 @@
     <div class="w-full max-w-2xl mx-auto px-4 pt-5 space-y-3">
       <div class="flex items-center justify-between px-1">
         <h3 class="text-base sm:text-lg font-bold text-ink tracking-tight">Daftar Ujian</h3>
-        <span id="home-exam-count" class="px-2.5 py-1 rounded-full bg-slate-200/70 text-[11px] font-semibold text-muted tabular-nums">2 ujian</span>
+        <span id="home-exam-count" class="px-2.5 py-1 rounded-full bg-white/95 border border-slate-200/80 shadow-sm text-[11px] font-semibold text-muted tabular-nums">2 ujian</span>
       </div>
 
       <!-- Segmented Pill Filter (Focus on Today by default) -->
       <div class="flex justify-start">
-        <div id="home-seg-group" class="segmented-wrap bg-slate-200/75 p-1 rounded-full w-full sm:w-auto">
-          <div id="home-seg-indicator" class="seg-indicator"></div>
+        <div id="home-seg-group" class="segmented-wrap bg-white/95 border border-slate-200/80 shadow-sm p-1 rounded-full w-full sm:w-auto">
+          <div id="home-seg-indicator" class="seg-indicator btn-primary-grad"></div>
           <button type="button" data-seg="today" class="home-seg-btn seg-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold text-white whitespace-nowrap">Hari Ini</button>
           <button type="button" data-seg="upcoming" class="home-seg-btn seg-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold text-muted whitespace-nowrap">Mendatang</button>
           <button type="button" data-seg="completed" class="home-seg-btn seg-btn flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold text-muted whitespace-nowrap">Selesai</button>
@@ -1515,7 +1515,7 @@
         </li>
         <li class="flex items-start gap-2.5">
           <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
-          <span>Periksa kembali seluruh soal sebelum menekan tombol <strong>Kumpulkan</strong>.</span>
+          <span>Periksa kembali seluruh soal sebelum menekan tombol <strong>Selesai</strong>.</span>
         </li>
       </ul>
 
@@ -1549,7 +1549,7 @@
         <i data-lucide="check-circle-2" class="w-6 h-6 stroke-[2]"></i>
       </div>
       <div>
-        <h3 id="confirm-title" class="text-base font-bold text-ink">Kumpulkan Ujian?</h3>
+        <h3 id="confirm-title" class="text-base font-bold text-ink">Selesaikan Ujian?</h3>
         <p id="confirm-desc" class="text-xs text-muted mt-1 leading-relaxed"></p>
       </div>
       <button
@@ -1575,7 +1575,7 @@
 
   <script>
     // ==================== DATA & STATE ====================
-    const APP_VERSION = 'v0.1.18';
+    const APP_VERSION = 'v0.1.19';
     function applyAppVersion() {
       document.title = `Rafanan CBT ${APP_VERSION}`;
       document.querySelectorAll('[data-app-version]').forEach((el) => {
@@ -3022,8 +3022,8 @@
       const allAnswered = QUESTIONS.every((_, i) => isQuestionAnswered(i));
       const showSubmit = isLast && allAnswered;
 
-      $('desk-next-label').textContent = showSubmit ? 'Kumpulkan' : 'Selanjutnya';
-      $('mob-next-label').textContent = showSubmit ? 'Kumpulkan' : 'Selanjutnya';
+      $('desk-next-label').textContent = showSubmit ? 'Selesai' : 'Selanjutnya';
+      $('mob-next-label').textContent = showSubmit ? 'Selesai' : 'Selanjutnya';
 
       const deskNext = $('desk-next-btn');
       const mobNext = $('mob-next-btn');
@@ -3330,7 +3330,7 @@
         showToast({
           type: nextFlag ? 'warning' : 'info',
           title: nextFlag ? `Soal ${state.currentQ + 1} ditandai ragu-ragu` : `Tanda ragu-ragu dihapus`,
-          message: nextFlag ? 'Kamu bisa meninjaunya lagi dari Daftar Soal.' : `Status Soal ${state.currentQ + 1} kembali normal.`,
+          message: nextFlag ? 'Anda dapat meninjaunya kembali dari Daftar Soal.' : `Status Soal ${state.currentQ + 1} kembali normal.`,
           duration: 2800
         });
       }
@@ -3418,12 +3418,12 @@
 
       $('confirm-icon-wrap').className = 'w-12 h-12 rounded-full mx-auto flex items-center justify-center btn-success-grad';
       $('confirm-icon-wrap').innerHTML = '<i data-lucide="check-circle-2" class="w-6 h-6 stroke-[2]"></i>';
-      $('confirm-title').textContent = 'Kumpulkan Ujian?';
-      $('confirm-desc').textContent = `${answered} dijawab, ${flagged} ragu-ragu, dan ${empty} belum dijawab dari 50 soal.`;
-      $('confirm-check-label').textContent = 'Saya yakin ingin mengumpulkan semua jawaban dan mengakhiri ujian.';
+      $('confirm-title').textContent = 'Selesaikan Ujian?';
+      $('confirm-desc').textContent = `${answered} dijawab, ${flagged} ragu-ragu, dan ${empty} belum dijawab dari ${QUESTIONS.length} soal.`;
+      $('confirm-check-label').textContent = 'Saya yakin ingin menyelesaikan ujian dan mengumpulkan semua jawaban.';
       delete $('confirm-ok-btn').dataset.morphing;
       $('confirm-ok-btn').className = 'flex-1 py-3 rounded-2xl btn-success-grad text-xs font-semibold flex items-center justify-center tactile opacity-40 cursor-not-allowed';
-      $('confirm-ok-btn').textContent = 'Ya, Kumpulkan';
+      $('confirm-ok-btn').textContent = 'Ya, Selesai';
 
       setConfirmCheck(false);
       state.confirmAction = finishExam;
@@ -3476,7 +3476,7 @@
         showToast({
           type: 'success',
           title: 'Ujian selesai',
-          message: 'Jawabanmu berhasil dikumpulkan.',
+          message: 'Jawaban Anda berhasil dikumpulkan.',
           duration: 4200
         });
       }
